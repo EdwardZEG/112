@@ -1,1185 +1,2305 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/png" href="comercio.png" />
-  <title>Dashboard Martingala | Simulador Profesional</title>
+  <title>Martingala — Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F4F6F9;
+      --surface: #FFFFFF;
+      --ink: #152033;
+      --soft: #3A4A63;
+      --mute: #5C6E88;
+      --faint: #8A9BB3;
+      --line: #E2E8F0;
+      --line-strong: #CDD6E4;
+      --accent: #070E16;
+      --accent-hover: #04080E;
+      --chart: #070E16;
+      --gain: #1B7A4A;
+      --loss: #B23B3B;
+      --sidebar: #010308;
+      --sidebar-text: #F4F7FB;
+      --sidebar-faint: #8EA4C2;
+      --sidebar-line: #161C26;
+      --sidebar-active: #0C121A;
+      --ico-blue: #2E6EA8;
+      --ico-teal: #1C7C88;
+      --ico-green: #1E7A48;
+      --ico-rose: #A84848;
+      --ref: #A8B8CE;
+      --grid: #E6EDF5;
+      --nav-w: 232px;
+      --sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+      --serif: "IBM Plex Serif", Georgia, serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, dl, dd, figure { margin: 0; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    ::selection { background: #D5E3F5; color: #010308; }
+
+    .skip {
+      position: absolute;
+      left: 12px;
+      top: -40px;
+      z-index: 80;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .skip:focus { top: 12px; }
+
+    button:focus, input:focus, a:focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .app-nav :focus-visible { outline-color: var(--sidebar-text); }
+
+    .app-nav {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      width: var(--nav-w);
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+    }
+    @media (max-width: 1023px) {
+      .app-nav {
+        transform: translateX(-105%);
+        transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .app-nav.is-open { transform: translateX(0); }
+    }
+    @media (min-width: 1024px) {
+      .app-nav { transform: none; }
+    }
+
+    .brand-btn {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 28px 24px 22px;
+      border: 0;
+      border-bottom: 1px solid var(--sidebar-line);
+      background: transparent;
+      text-align: left;
+      color: inherit;
+    }
+    .brand-name {
+      display: block;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--sidebar-text);
+    }
+    .brand-sub {
+      display: block;
+      margin-top: 8px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sidebar-faint);
+    }
+    .nav-scroll { flex: 1; overflow: auto; padding: 8px 0 16px; }
+    .nav-label {
+      margin: 26px 24px 8px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #8AA0C0;
+    }
+    .nav-label:first-child { margin-top: 18px; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: calc(100% - 24px);
+      margin: 1px 12px;
+      padding: 7px 10px 7px 12px;
+      border: 0;
+      border-left: 2px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--sidebar-faint);
+      font-size: 13.5px;
+      line-height: 1.2;
+      text-align: left;
+      transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+    .nav-link svg { width: 16px; height: 16px; flex: 0 0 auto; }
+    .nav-link:hover { color: var(--sidebar-text); }
+    .nav-link.is-active {
+      color: var(--sidebar-text);
+      background: var(--sidebar-active);
+      border-left-color: #9BB8E0;
+      font-weight: 500;
+    }
+    .nav-link.is-live::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      margin-left: auto;
+      border-radius: 50%;
+      background: #9BB8E0;
+    }
+    .side-foot {
+      margin-top: auto;
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--sidebar-line);
+    }
+    .side-foot .kicker { color: #8AA0C0; }
+    .side-day {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--sidebar-text);
+    }
+    .side-day svg { width: 14px; height: 14px; flex: none; }
+    .app-nav {
+      --ico-blue: #8EB4E0;
+      --ico-teal: #7EC8D0;
+      --ico-green: #8FCBAA;
+      --ico-rose: #E7B0B0;
+    }
+    .side-meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--sidebar-faint);
+    }
+    .side-meta span { color: var(--sidebar-text); font-variant-numeric: tabular-nums; }
+
+    .nav-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--sidebar) 52%, transparent);
+    }
+    @media (min-width: 1024px) {
+      .nav-scrim { display: none !important; }
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+    .kicker svg { width: 13px; height: 13px; flex: none; }
+    .page-title { display: flex; align-items: center; gap: 10px; }
+    .page-mark { display: inline-flex; }
+    .page-mark svg { width: 18px; height: 18px; }
+    .section-title { display: flex; align-items: center; gap: 8px; }
+    .section-title svg { width: 15px; height: 15px; flex: none; }
+    .figure {
+      margin: 8px 0 0;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .figure-lg { font-size: 32px; }
+    .meta { margin: 8px 0 0; font-size: 12px; line-height: 1.4; color: var(--faint); }
+    .figure.is-up, .meta.is-up, .sheet td.is-up, .is-up { color: var(--gain); }
+    .figure.is-down, .meta.is-down, .sheet td.is-down, .is-down { color: var(--loss); }
+    .is-tick { animation: figureTick 160ms ease; }
+    @keyframes figureTick {
+      from { opacity: 0.2; }
+      to { opacity: 1; }
+    }
+    @media (max-width: 639px) {
+      .figure { font-size: 22px; }
+      .figure-lg { font-size: 28px; }
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 0.9fr;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .metrics > div { min-width: 0; padding: 22px 28px 22px 0; border-right: 1px solid var(--line); }
+    .metrics > div:last-child { border-right: 0; padding-right: 0; }
+    .metrics > div + div { padding-left: 28px; }
+    @media (max-width: 1100px) {
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .metrics > div { border-right: 0; padding: 18px 20px 18px 0; border-bottom: 1px solid var(--line); }
+      .metrics > div + div { padding-left: 0; }
+      .metrics > div:nth-child(odd) { padding-right: 20px; border-right: 1px solid var(--line); }
+      .metrics > div:nth-child(even) { padding-left: 20px; }
+      .metrics > div:nth-last-child(-n+2) { border-bottom: 0; }
+    }
+    @media (max-width: 560px) {
+      .metrics { grid-template-columns: 1fr; }
+      .metrics > div,
+      .metrics > div:nth-child(odd),
+      .metrics > div:nth-child(even),
+      .metrics > div:nth-last-child(-n+2) {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 16px 0;
+      }
+      .metrics > div:last-child { border-bottom: 0; }
+    }
+    .metrics.metrics-3 { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 700px) {
+      .metrics.metrics-3 { grid-template-columns: 1fr; }
+      .metrics.metrics-3 > div,
+      .metrics.metrics-3 > div:nth-child(odd),
+      .metrics.metrics-3 > div:nth-child(even),
+      .metrics.metrics-3 > div:nth-last-child(-n+2) {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 16px 0;
+      }
+      .metrics.metrics-3 > div:last-child { border-bottom: 0; }
+    }
+    @media (min-width: 701px) {
+      .metrics.metrics-3 > div,
+      .metrics.metrics-3 > div:nth-child(odd),
+      .metrics.metrics-3 > div:nth-child(even),
+      .metrics.metrics-3 > div:nth-last-child(-n+2) {
+        border-bottom: 0;
+        border-right: 1px solid var(--line);
+        padding: 22px 28px 22px 0;
+      }
+      .metrics.metrics-3 > div + div { padding-left: 28px; }
+      .metrics.metrics-3 > div:last-child { border-right: 0; padding-right: 0; }
+    }
+
+    .reads {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 22px;
+    }
+    .reads .figure { font-size: 22px; }
+    @media (max-width: 700px) {
+      .reads { grid-template-columns: 1fr; gap: 22px; }
+    }
+    .formula { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .formula-eq {
+      margin: 8px 0 0;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .facts { margin-top: 18px; }
+    .facts div {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+    }
+    .facts dt { display: flex; align-items: center; gap: 8px; color: var(--mute); }
+    .facts dt svg { width: 14px; height: 14px; flex: none; }
+    .facts dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+    }
+    .btn-primary { background: var(--accent); color: #F4F8FF; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { border-color: var(--line-strong); color: var(--ink); }
+    .btn-ghost:hover { background: #E8EEF6; }
+    .btn:disabled, .btn:disabled:hover {
+      color: var(--faint);
+      background: transparent;
+      border-color: var(--line);
+      cursor: not-allowed;
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn-icon { width: 34px; padding: 0; }
+    .btn svg { width: 16px; height: 16px; }
+    .short-label { display: none; }
+    @media (max-width: 479px) {
+      .full-label { display: none; }
+      .short-label { display: inline; }
+    }
+    @media (min-width: 1024px) { .only-mobile { display: none; } }
+    @media (max-width: 639px) { .hide-xs { display: none; } }
+
+    .linkish {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: none;
+      color: var(--accent);
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    .linkish svg { width: 13px; height: 13px; }
+    .linkish:hover { border-bottom-color: var(--accent); }
+    .empty { display: flex; align-items: flex-start; gap: 12px; max-width: 460px; }
+    .empty-mark {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #E6EEF8;
+    }
+    .empty-mark svg { width: 16px; height: 16px; }
+    .empty-actions { margin-top: 14px; }
+    .lede-flat { margin-top: 0; }
+
+    .view { display: none; }
+    .view.is-active { display: block; }
+
+    .escala-scroll { overflow-x: auto; }
+    .escala-row {
+      display: flex;
+      width: max-content;
+      min-width: 100%;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .escala-cell { min-width: 124px; padding: 16px 28px 18px 0; }
+    .escala-cell + .escala-cell {
+      border-left: 1px solid var(--line);
+      padding-left: 22px;
+    }
+    .escala-num {
+      margin: 8px 0 0;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .escala-track { margin-top: 12px; }
+    .escala-cell.is-base .kicker { color: var(--accent); }
+
+    @media (max-width: 800px) {
+      .escala-scroll { overflow: visible; }
+      .escala-row {
+        flex-direction: column;
+        width: 100%;
+        border: 0;
+      }
+      .escala-cell {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas: "name amount" "bar bar";
+        gap: 4px 16px;
+        align-items: baseline;
+        width: 100%;
+        min-width: 0;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .escala-cell + .escala-cell { border-left: 0; padding-left: 0; }
+      .escala-cell .kicker { grid-area: name; }
+      .escala-cell .escala-num { grid-area: amount; margin: 0; font-size: 16px; }
+      .escala-cell .escala-track { grid-area: bar; margin-top: 4px; }
+
+      .scroll-x { overflow: visible; }
+      .sheet, .sheet-wide { width: 100%; min-width: 0; }
+      .sheet caption { position: absolute; }
+      .sheet thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+      .sheet, .sheet tbody, .sheet tfoot, .sheet tr, .sheet td, .sheet th { display: block; }
+      .sheet tr { padding: 12px 0 8px; border-bottom: 1px solid var(--line); }
+      .sheet tbody tr:last-child { border-bottom: 0; }
+      .sheet td, .sheet tbody th, .sheet tfoot td, .sheet tfoot th {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: auto;
+        border: 0;
+        padding: 3px 0;
+        text-align: right;
+      }
+      .sheet td::before, .sheet tfoot td::before {
+        content: attr(data-label);
+        color: var(--mute);
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        text-align: left;
+      }
+      .sheet .cell-title {
+        display: block;
+        padding: 0 0 4px;
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        text-align: left;
+        text-transform: none;
+        color: var(--ink);
+      }
+      .sheet .cell-title::before { content: none; }
+      .sheet tr.is-base .cell-title { color: var(--accent); }
+      .sheet td.cell-bar { display: block; padding: 6px 0 8px; }
+      .sheet td.cell-bar::before { content: none; }
+      .sheet td.cell-bar:empty, .sheet td:empty { display: none; }
+      .sheet tfoot tr {
+        margin-top: 4px;
+        border-top: 1px solid var(--line-strong);
+        border-bottom: 0;
+      }
+      .sheet tbody tr:hover td, .sheet tbody tr:hover th { background: transparent; }
+      .sheet tbody tr:last-child td, .sheet tbody tr:last-child th { border-bottom: 0; }
+
+      .reads { grid-template-columns: 1fr; gap: 18px; }
+      .pager { grid-template-columns: 1fr 1fr; }
+      .pager p { grid-column: 1 / -1; grid-row: 1; }
+      .pager .btn { width: 100%; }
+      .plot { max-width: 100%; overflow: hidden; }
+      .tip { min-width: 0; width: min(220px, calc(100% - 16px)); }
+      #contenido > div { min-width: 0; }
+      #contenido .mb-5.flex { flex-wrap: wrap; row-gap: 8px; }
+      #view-panel .mt-14, #view-analisis .mt-14 { margin-top: 2rem; }
+      #view-panel .mt-16, #view-analisis .mt-16 { margin-top: 2.25rem; }
+      #view-panel .mt-20 { margin-top: 2.5rem; }
+    }
+
+    .scroll-x { overflow-x: auto; }
+    .sheet { width: 100%; min-width: 640px; border-collapse: collapse; }
+    .sheet-wide { min-width: 760px; }
+    @media (max-width: 800px) {
+      .scroll-x { overflow: visible; }
+      .sheet, .sheet-wide { min-width: 0; }
+    }
+    .sheet th {
+      padding: 0 16px 10px 0;
+      border-bottom: 1px solid var(--line-strong);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-align: left;
+      text-transform: uppercase;
+      color: var(--mute);
+      white-space: nowrap;
+    }
+    .sheet td, .sheet tbody th {
+      padding: 12px 16px 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-align: left;
+      text-transform: none;
+      color: var(--ink);
+      vertical-align: middle;
+    }
+    .sheet .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sheet tbody tr:hover td, .sheet tbody tr:hover th { background: #F0F4FA; }
+    .sheet tbody tr.is-new td, .sheet tbody tr.is-new th { animation: rowIn 200ms ease; }
+    @keyframes rowIn {
+      from { background: #D9E6F5; }
+      to { background: transparent; }
+    }
+    .delta { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
+    .delta-mark { width: 12px; height: 12px; flex: none; }
+    .sheet tr.is-base th { color: var(--accent); font-weight: 500; }
+    .sheet tfoot th, .sheet tfoot td {
+      border-bottom: 0;
+      border-top: 1px solid var(--line-strong);
+      font-weight: 500;
+      padding-top: 12px;
+    }
+    .sheet tbody tr:last-child td, .sheet tbody tr:last-child th { border-bottom: 0; }
+    .track { display: block; width: 100%; min-width: 72px; height: 3px; background: #E2E8F2; border-radius: 99px; }
+    .track > span { border-radius: 99px; }
+    .track > span { display: block; height: 3px; background: var(--accent); transform-origin: left center; }
+    @media (prefers-reduced-motion: no-preference) {
+      .track > span { animation: barIn 180ms cubic-bezier(0.2, 0, 0, 1); }
+    }
+    @keyframes barIn {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .escala-track { min-width: 0; }
+
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 28px;
+    }
+    .plot { position: relative; height: 320px; margin-top: 20px; }
+    .plot-short { height: 220px; }
+    @media (max-width: 639px) {
+      .plot { height: 250px; }
+      .plot-short { height: 200px; }
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; font-size: 12px; color: var(--mute); }
+    .legend span { display: inline-flex; align-items: center; gap: 8px; }
+    .swatch { width: 16px; border-top: 1.5px solid var(--accent); }
+    .swatch-dash { border-top-style: dashed; border-top-color: var(--ref); }
+    .pager {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .pager p { text-align: center; font-size: 13px; color: var(--mute); }
+    .tip {
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      min-width: 196px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .tip-title {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #D5E2F2;
+    }
+    .tip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .tip-row span:first-child { color: #C9D7EA; }
+    .tip-row span:last-child { font-variant-numeric: tabular-nums; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--sidebar) 52%, transparent);
+      opacity: 0;
+      transition: opacity 140ms ease;
+    }
+    .modal.is-shown .scrim { opacity: 1; }
+    .modal-panel {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: min(640px, 100%);
+      max-height: calc(100vh - 24px);
+      border: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: none;
+      outline: none;
+    }
+    .modal-panel:focus,
+    .modal-panel:focus-visible { outline: none; }
+    .modal-head {
+      display: flex;
+      flex: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head h2 { font-size: 18px; font-weight: 500; letter-spacing: -0.02em; }
+    .modal-head p { margin-top: 6px; max-width: 46ch; font-size: 13px; line-height: 1.45; color: var(--mute); }
+    .modal-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 18px 24px 22px; overscroll-behavior: contain; }
+    .modal-actions {
+      display: flex;
+      flex: none;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 14px 24px;
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 640px) {
+      .modal { padding: 0; }
+      .modal-panel {
+        width: 100%;
+        max-height: 100%;
+        border-radius: 0;
+      }
+      .modal-head { padding: 16px 16px 14px; }
+      .modal-body { padding: 16px 16px 18px; }
+      .modal-actions {
+        padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+      }
+      .modal-actions .btn { width: 100%; }
+      .modes label { padding: 8px 6px; font-size: 12.5px; }
+      .level-row { grid-template-columns: 1fr; gap: 4px; }
+      .preview-row {
+        grid-template-columns: 1fr auto;
+        grid-template-areas: "name value" "bar bar";
+        gap: 4px 12px;
+      }
+      .preview-row > span:first-child { grid-area: name; }
+      .preview-row > span:last-child { grid-area: value; }
+      .preview-row .preview-track { grid-area: bar; }
+      .app-nav { width: min(232px, 86vw); }
+      .btn { height: 40px; }
+      .btn-icon { width: 40px; }
+      .field { height: 42px; }
+    }
+    .config-help { margin: 0 0 18px; font-size: 13px; line-height: 1.5; color: var(--mute); }
+    .modes {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+    }
+    .mode-thumb {
+      position: absolute;
+      z-index: 0;
+      top: 0;
+      left: 0;
+      width: 50%;
+      height: 100%;
+      background: var(--accent);
+      pointer-events: none;
+      transition: transform 240ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .modes.is-usd .mode-thumb { transform: translateX(100%); }
+    .modes label {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 8px 10px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--soft);
+      cursor: pointer;
+      background: transparent;
+      transition: color 240ms ease;
+    }
+    .modes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .modes label:has(input:checked) { background: transparent; color: #F4F8FF; }
+    .config-stage { overflow: hidden; }
+    .config-pane { padding-top: 14px; }
+    .config-stage:not(.is-ready) .config-pane:not(.is-current) { display: none; }
+    .config-stage.is-ready { position: relative; }
+    .config-stage.is-ready.is-live {
+      transition: height 240ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .config-stage.is-ready .config-pane {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+    }
+    .config-stage.is-ready.is-live .config-pane {
+      transition: transform 240ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .config-stage.is-ready:not(.is-usd) #config2 { transform: translateX(100%); }
+    .config-stage.is-ready.is-usd #config1 { transform: translateX(-100%); }
+    .config-stage.is-ready .config-pane.is-current { z-index: 1; }
+    .config-pane:not(.is-current) { pointer-events: none; }
+    .mode-name { display: inline-flex; align-items: center; gap: 7px; }
+    .mode-name svg { width: 14px; height: 14px; }
+    .modes label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 560px) { .fields { grid-template-columns: 1fr; } }
+    .span-2 { grid-column: 1 / -1; }
+    .field-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12px; color: var(--soft); }
+    .field-label svg { width: 13px; height: 13px; flex: none; }
+    .hint { margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--faint); }
+    .field {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 14px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .field:focus { border-color: var(--accent); }
+    .field[readonly] { background: var(--paper); color: var(--soft); }
+    .field.is-invalid { border-color: var(--loss); }
+    .field::placeholder { color: var(--faint); }
+    .field[type="number"]::-webkit-outer-spin-button,
+    .field[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .field[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+    .level-row {
+      display: grid;
+      grid-template-columns: 104px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .level-row label { font-size: 13px; color: var(--mute); }
+    .modal-body { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+    .modal-body::-webkit-scrollbar { width: 12px; }
+    .modal-body::-webkit-scrollbar-thumb {
+      background: var(--line-strong);
+      border: 3px solid #fff;
+      border-radius: 99px;
+    }
+    svg.lucide-layout-dashboard,
+    svg.lucide-layers,
+    svg.lucide-rows-3,
+    svg.lucide-list,
+    svg.lucide-sigma,
+    svg.lucide-gauge,
+    svg.lucide-settings,
+    svg.lucide-sliders-horizontal,
+    svg.lucide-history,
+    svg.lucide-calendar,
+    svg.lucide-percent,
+    svg.lucide-repeat,
+    svg.lucide-equal,
+    svg.lucide-calculator,
+    svg.lucide-pen-line,
+    svg.lucide-eye,
+    svg.lucide-minus,
+    svg.lucide-arrow-up-right,
+    svg.lucide-chevron-left,
+    svg.lucide-chevron-right { color: var(--ico-blue); }
+    svg.lucide-wallet,
+    svg.lucide-circle-dollar-sign,
+    svg.lucide-flag { color: var(--ico-teal); }
+    svg.lucide-trending-up,
+    svg.lucide-chart-line,
+    svg.lucide-chart-column,
+    svg.lucide-play,
+    svg.lucide-check,
+    svg.lucide-plus { color: var(--ico-green); }
+    svg.lucide-circle-alert { color: var(--ico-rose); }
+    .btn-primary,
+    .modes label:has(input:checked) {
+      --ico-blue: #E6EEF6;
+      --ico-teal: #E4F3F5;
+      --ico-green: #E7F5ED;
+      --ico-rose: #F8E4E4;
+    }
+    .toast {
+      --ico-blue: #8EB4E0;
+      --ico-teal: #7EC8D0;
+      --ico-green: #8FCBAA;
+      --ico-rose: #E7B0B0;
+    }
+    .preview { margin-top: 14px; }
+    .preview-row {
+      display: grid;
+      grid-template-columns: 72px minmax(48px, 1fr) auto;
+      align-items: center;
+      gap: 16px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .preview-row span:last-child { font-variant-numeric: tabular-nums; }
+    @media (max-width: 640px) {
+      .level-row { grid-template-columns: 1fr; gap: 4px; }
+      .preview-row {
+        grid-template-columns: 1fr auto;
+        grid-template-areas: "name value" "bar bar";
+        gap: 4px 12px;
+      }
+      .preview-row > span:first-child { grid-area: name; }
+      .preview-row > span:last-child { grid-area: value; }
+      .preview-row .preview-track { grid-area: bar; }
+      .field { height: 42px; }
+    }
+    .preview-track { height: 3px; border-radius: 99px; background: #E2E8F2; overflow: hidden; }
+    .preview-track > span { display: block; height: 3px; border-radius: 99px; background: var(--accent); }
+    .preview-error { font-size: 13px; line-height: 1.45; color: var(--loss); }
+
+    .toast {
+      position: fixed;
+      z-index: 70;
+      bottom: 20px;
+      left: 50%;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: max-content;
+      max-width: min(440px, calc(100vw - 32px));
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      font-size: 13px;
+      line-height: 1.45;
+      transform: translateX(-50%);
+    }
+    .toast svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+    .toast.is-in { animation: toastIn 140ms ease; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    body.modal-open { overflow: hidden; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap"
-    rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            'montserrat': ['Montserrat', 'sans-serif'],
+            sans: ['"IBM Plex Sans"', '"Segoe UI"', 'sans-serif'],
+            serif: ['"IBM Plex Serif"', 'Georgia', 'serif'],
           },
           colors: {
-            'soft-blue': {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              300: '#7dd3fc',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-              700: '#0369a1',
-              800: '#075985',
-              900: '#0c4a6e',
-            },
-            'soft-gray': {
-              50: '#f8fafc',
-              100: '#f1f5f9',
-              200: '#e2e8f0',
-              300: '#cbd5e1',
-              400: '#94a3b8',
-              500: '#64748b',
-              600: '#475569',
-              700: '#334155',
-              800: '#1e293b',
-              900: '#0f172a',
-            }
-          },
-          animation: {
-            'slide-in-left': 'slideInLeft 0.5s ease-out',
-            'slide-in-right': 'slideInRight 0.5s ease-out',
-            'slide-in-up': 'slideInUp 0.5s ease-out',
-            'fade-in-delay': 'fadeInDelay 0.8s ease-out',
-            'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
-          },
-          keyframes: {
-            slideInLeft: {
-              '0%': { transform: 'translateX(-100px)', opacity: '0' },
-              '100%': { transform: 'translateX(0)', opacity: '1' },
-            },
-            slideInRight: {
-              '0%': { transform: 'translateX(100px)', opacity: '0' },
-              '100%': { transform: 'translateX(0)', opacity: '1' },
-            },
-            slideInUp: {
-              '0%': { transform: 'translateY(50px)', opacity: '0' },
-              '100%': { transform: 'translateY(0)', opacity: '1' },
-            },
-            fadeInDelay: {
-              '0%': { opacity: '0' },
-              '60%': { opacity: '0' },
-              '100%': { opacity: '1' },
-            },
-            bounceGentle: {
-              '0%, 100%': { transform: 'translateY(0)' },
-              '50%': { transform: 'translateY(-10px)' },
-            }
+            paper: 'var(--paper)',
+            surface: 'var(--surface)',
+            ink: 'var(--ink)',
+            soft: 'var(--soft)',
+            mute: 'var(--mute)',
+            faint: 'var(--faint)',
+            line: 'var(--line)',
+            accent: 'var(--accent)',
           }
         }
       }
     }
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
 </head>
-
-<body class="font-montserrat bg-soft-gray-50 min-h-screen">
-
-  <!-- Header Superior -->
-  <header class="bg-white border-b border-soft-gray-200 px-6 py-4 animate-slide-in-up">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center space-x-4">
-        <div class="w-12 h-12 bg-soft-blue-600 rounded-xl flex items-center justify-center">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6">
-            </path>
-          </svg>
-        </div>
+<body class="modal-open bg-paper font-sans text-ink antialiased">
+  <div id="configModal" class="modal is-shown" role="dialog" aria-modal="true" aria-labelledby="configTitle">
+    <div class="scrim"></div>
+    <div class="modal-panel" id="configPanel" tabindex="-1">
+      <div class="modal-head">
         <div>
-          <h1 class="text-2xl font-bold text-soft-gray-800">Dashboard Martingala</h1>
-          <div>
-
-          </div>
-
-
-
+          <h2 id="configTitle">Parámetros</h2>
+          <p>Al aplicar, la sesión vuelve al inicio y el historial de cierres se descarta.</p>
         </div>
-      </div>
-
-      <div class="flex items-center space-x-4">
-        <div class="flex items-center space-x-2">
-          <button id="graficoBtn" onclick="abrirGrafico()"
-            class="hidden w-8 h-8 bg-soft-blue-600 hover:bg-soft-blue-700 rounded-full flex items-center justify-center transition-all duration-200 transform hover:scale-110 shadow-md">
-            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
-              </path>
-            </svg>
-          </button>
-          <!-- Botón de configuración junto al Estado -->
-          <button id="configBtn" onclick="abrirConfiguracion()"
-            class="w-8 h-8 bg-soft-gray-100 hover:bg-soft-gray-200 rounded-full flex items-center justify-center transition-all duration-200 transform hover:scale-110 shadow-sm">
-            <svg class="w-4 h-4 text-soft-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M11.049 2.927c.3-.921 1.603-.921 1.902 0a1.724 1.724 0 002.3 1.117c.88-.37 1.833.385 1.463 1.264a1.724 1.724 0 001.116 2.3c.921.3.921 1.603 0 1.902a1.724 1.724 0 00-1.117 2.3c.37.88-.385 1.833-1.264 1.463a1.724 1.724 0 00-2.3 1.116c-.3.921-1.603.921-1.902 0a1.724 1.724 0 00-2.3-1.117c-.88.37-1.833-.385-1.463-1.264a1.724 1.724 0 00-1.116-2.3c-.921-.3-.921-1.603 0-1.902a1.724 1.724 0 001.117-2.3c-.37-.88.385-1.833 1.264-1.463.86.36 1.95-.08 2.3-1.116z">
-              </path>
-            </svg>
-          </button>
-          <div class="flex items-center space-x-2">
-            <p class="text-sm text-soft-gray-500">Estado:</p>
-            <p class="text-xl font-bold text-soft-blue-600" id="diaActual">Inicio</p>
-          </div>
-        </div>
-        <button onclick="simularDia()"
-          class="px-6 py-3 bg-soft-blue-600 hover:bg-soft-blue-700 text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 shadow-md hover:shadow-lg flex items-center space-x-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h8m-9-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
-            </path>
-          </svg>
-          <span>Simular Siguiente Día</span>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="cerrarConfiguracion()" aria-label="Cerrar">
+          <i data-lucide="x"></i>
         </button>
       </div>
-    </div>
-  </header>
-
-  <!-- Dashboard Principal -->
-  <main class="p-6 space-y-6">
-
-    <!-- Métricas Principales -->
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-slide-in-up">
-
-      <!-- Recurso Inicial -->
-      <div
-        class="bg-white rounded-2xl p-6 shadow-sm border border-soft-gray-200 hover:shadow-md transition-all duration-200">
-        <div class="flex items-center justify-between mb-4">
-          <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
-            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1">
-              </path>
-            </svg>
-          </div>
-          <span class="text-xs font-medium text-soft-gray-500 bg-soft-gray-100 px-2 py-1 rounded-full">CAPITAL</span>
-        </div>
-        <h3 class="text-sm font-medium text-soft-gray-600 mb-1">Recurso Inicial</h3>
-        <p class="text-2xl font-bold text-soft-gray-800" id="recursoInicialDisplay">456.56</p>
-      </div>
-
-      <!-- Ganancia Total -->
-      <div
-        class="bg-white rounded-2xl p-6 shadow-sm border border-soft-gray-200 hover:shadow-md transition-all duration-200">
-        <div class="flex items-center justify-between mb-4">
-          <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3">
-              </path>
-            </svg>
-          </div>
-          <span class="text-xs font-medium text-soft-gray-500 bg-soft-gray-100 px-2 py-1 rounded-full">GANANCIA</span>
-        </div>
-        <h3 class="text-sm font-medium text-soft-gray-600 mb-1">Ganancia Día</h3>
-        <p class="text-2xl font-bold text-soft-gray-800" id="gananciaDisplay">0.00</p>
-      </div>
-
-      <!-- Total con Ganancia -->
-      <div
-        class="bg-white rounded-2xl p-6 shadow-sm border border-soft-gray-200 hover:shadow-md transition-all duration-200">
-        <div class="flex items-center justify-between mb-4">
-          <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
-              </path>
-            </svg>
-          </div>
-          <span class="text-xs font-medium text-soft-gray-500 bg-soft-gray-100 px-2 py-1 rounded-full">TOTAL</span>
-        </div>
-        <h3 class="text-sm font-medium text-soft-gray-600 mb-1">Total con Ganancia</h3>
-        <p class="text-2xl font-bold text-soft-gray-800" id="totalConGananciaDisplay">456.56</p>
-      </div>
-
-      <!-- Factor de Ajuste -->
-      <div
-        class="bg-white rounded-2xl p-6 shadow-sm border border-soft-gray-200 hover:shadow-md transition-all duration-200">
-        <div class="flex items-center justify-between mb-4">
-          <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
-            <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z">
-              </path>
-            </svg>
-          </div>
-          <span class="text-xs font-medium text-soft-gray-500 bg-soft-gray-100 px-2 py-1 rounded-full">FACTOR</span>
-        </div>
-        <h3 class="text-sm font-medium text-soft-gray-600 mb-1">Factor de Ajuste</h3>
-        <p class="text-2xl font-bold text-soft-gray-800" id="factorAjusteDisplay">1.0000</p>
-      </div>
-
-    </section>
-
-    <!-- Grid Principal: Multiplicadores y Historial -->
-    <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-
-      <!-- Multiplicadores Martingala -->
-      <div class="xl:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-soft-gray-200 animate-slide-in-left">
-        <div class="flex items-center justify-between mb-6">
-          <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 bg-soft-blue-100 rounded-lg flex items-center justify-center">
-              <svg class="w-5 h-5 text-soft-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4">
-                </path>
-              </svg>
-            </div>
-            <h2 class="text-xl font-bold text-soft-gray-800">Multiplicadores Martingala</h2>
-          </div>
-          <span class="text-sm font-medium text-soft-gray-500 bg-soft-gray-100 px-3 py-1 rounded-full">8 Niveles</span>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="multiplicadoresGrid">
-          <!-- Los multiplicadores se generarán dinámicamente aquí -->
-        </div>
-      </div>
-
-      <!-- Historial de Simulaciones -->
-      <div class="bg-white rounded-2xl p-6 shadow-sm border border-soft-gray-200 animate-slide-in-right">
-        <div class="flex items-center space-x-3 mb-6">
-          <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
-            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
-          </div>
-          <h2 class="text-xl font-bold text-soft-gray-800">Historial</h2>
-        </div>
-
-        <div class="space-y-3 max-h-96 overflow-y-auto" id="historialList">
-          <div class="text-center text-soft-gray-500 py-8">
-            <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
-              </path>
-            </svg>
-            <p class="font-medium">Sin simulaciones aún</p>
-            <p class="text-sm">Ejecuta una simulación para ver el historial</p>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- Estadísticas Comparativas -->
-    <section class="bg-white rounded-2xl p-6 shadow-sm border border-soft-gray-200 animate-fade-in-delay">
-      <div class="flex items-center space-x-3 mb-6">
-        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-          <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-          </svg>
-        </div>
-        <h2 class="text-xl font-bold text-soft-gray-800">Comparativa vs Día 1</h2>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="text-center p-4 bg-soft-gray-50 rounded-xl">
-          <p class="text-sm font-medium text-soft-gray-600 mb-2">Diferencia Absoluta</p>
-          <p class="text-2xl font-bold text-soft-gray-800" id="diferenciaDia1Display">$0.00</p>
-        </div>
-
-        <div class="text-center p-4 bg-soft-gray-50 rounded-xl">
-          <p class="text-sm font-medium text-soft-gray-600 mb-2">Porcentaje de Cambio</p>
-          <p class="text-2xl font-bold text-soft-gray-800" id="porcentajeCambioDisplay">0.00%</p>
-        </div>
-
-        <div class="text-center p-4 bg-soft-gray-50 rounded-xl">
-          <p class="text-sm font-medium text-soft-gray-600 mb-2">Nuevo Porcentaje</p>
-          <p class="text-2xl font-bold text-soft-gray-800" id="nuevoPorcentajeDisplay">0%</p>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Modal del Gráfico -->
-  <div id="graficoModal"
-    class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-8 max-w-4xl w-full max-h-[90vh] overflow-auto animate-slide-in-up">
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 bg-soft-blue-100 rounded-lg flex items-center justify-center">
-            <svg class="w-5 h-5 text-soft-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
-              </path>
-            </svg>
-          </div>
-          <h2 class="text-2xl font-bold text-soft-gray-800">Análisis Gráfico de Rendimiento</h2>
-        </div>
-        <button onclick="cerrarGrafico()"
-          class="w-10 h-10 bg-soft-gray-100 hover:bg-soft-gray-200 rounded-xl flex items-center justify-center transition-all duration-200">
-          <svg class="w-5 h-5 text-soft-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Métricas del gráfico -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
-          <div class="flex items-center space-x-2 mb-2">
-            <div class="w-3 h-3 bg-emerald-500 rounded-full"></div>
-            <p class="text-sm font-medium text-emerald-700">Capital Inicial</p>
-          </div>
-          <p class="text-xl font-bold text-emerald-800" id="capitalInicialGrafico">$456.56</p>
-        </div>
-
-        <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
-          <div class="flex items-center space-x-2 mb-2">
-            <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
-            <p class="text-sm font-medium text-blue-700">Ganancia del Día</p>
-          </div>
-          <p class="text-xl font-bold text-blue-800" id="gananciaDiaGrafico">$0.00</p>
-        </div>
-
-        <div class="bg-purple-50 rounded-xl p-4 border border-purple-200">
-          <div class="flex items-center space-x-2 mb-2">
-            <div class="w-3 h-3 bg-purple-500 rounded-full"></div>
-            <p class="text-sm font-medium text-purple-700">Total Acumulado</p>
-          </div>
-          <p class="text-xl font-bold text-purple-800" id="totalAcumuladoGrafico">$456.56</p>
-        </div>
-      </div>
-
-      <!-- Controles de navegación del gráfico -->
-      <div class="bg-soft-gray-50 rounded-2xl p-4 border border-soft-gray-200 mb-4 hidden" id="controlesNavegacion">
-        <div class="flex items-center justify-between">
-          <button onclick="navegarGrafico('anterior')" id="btnAnterior"
-            class="flex items-center px-4 py-2 bg-white hover:bg-soft-gray-100 text-soft-gray-700 font-medium rounded-lg border border-soft-gray-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-            </svg>
-            Anterior
-          </button>
-
-          <div class="flex items-center space-x-4">
-            <div class="text-center">
-              <p class="text-sm font-medium text-soft-gray-600">Mostrando días</p>
-              <p class="text-lg font-bold text-soft-blue-600" id="rangoActual">1 - 10</p>
-            </div>
-            <div class="text-center">
-              <p class="text-sm font-medium text-soft-gray-600">Total de días</p>
-              <p class="text-lg font-bold text-soft-gray-800" id="totalDias">0</p>
-            </div>
-          </div>
-
-          <button onclick="navegarGrafico('siguiente')" id="btnSiguiente"
-            class="flex items-center px-4 py-2 bg-white hover:bg-soft-gray-100 text-soft-gray-700 font-medium rounded-lg border border-soft-gray-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
-            Siguiente
-            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Canvas del gráfico -->
-      <div class="bg-soft-gray-50 rounded-2xl p-6 border border-soft-gray-200">
-        <div class="relative" style="height: 400px;">
-          <canvas id="graficoCanvas" class="w-full h-full"></canvas>
-        </div>
-      </div>
-
-      <!-- Leyenda -->
-      <div class="flex justify-center space-x-6 mt-6">
-        <div class="flex items-center space-x-2">
-          <div class="w-4 h-4 bg-emerald-500 rounded-full"></div>
-          <span class="text-sm font-medium text-soft-gray-700">Capital Inicial</span>
-        </div>
-        <div class="flex items-center space-x-2">
-          <div class="w-4 h-4 bg-blue-500 rounded-full"></div>
-          <span class="text-sm font-medium text-soft-gray-700">Ganancia Diaria</span>
-        </div>
-        <div class="flex items-center space-x-2">
-          <div class="w-4 h-4 bg-purple-500 rounded-full"></div>
-          <span class="text-sm font-medium text-soft-gray-700">Total Acumulado</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal de Configuración -->
-  <div id="configModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-6 max-w-2xl w-full max-h-[90vh] overflow-auto animate-slide-in-up">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold">Configuración</h3>
-        <button onclick="cerrarConfiguracion()"
-          class="w-8 h-8 rounded-lg bg-soft-gray-100 hover:bg-soft-gray-200 flex items-center justify-center">✕</button>
-      </div>
-
-      <div class="space-y-4">
-        <div>
-          <label class="inline-flex items-center mr-4">
+      <form id="configForm" class="modal-body" autocomplete="off" onsubmit="event.preventDefault(); return false;">
+        <div class="modes" id="configModes" role="radiogroup" aria-label="Modo de configuración">
+          <span class="mode-thumb" aria-hidden="true"></span>
+          <label>
             <input type="radio" name="configTipo" value="1" checked onchange="mostrarTabConfig(1)" />
-            <span class="ml-2">Configuración 1 (ingresar multiplicadores)</span>
+            <span class="mode-name"><i data-lucide="pen-line"></i>Ingresar niveles</span>
           </label>
-          <label class="inline-flex items-center">
+          <label>
             <input type="radio" name="configTipo" value="2" onchange="mostrarTabConfig(2)" />
-            <span class="ml-2">Configuración 2 (calcular desde USD + multiplicador)</span>
+            <span class="mode-name"><i data-lucide="calculator"></i>Calcular por USD</span>
           </label>
         </div>
 
-        <!-- Config 1 -->
-        <div id="config1">
-          <div class="grid grid-cols-2 gap-3 mb-2">
+        <div class="config-stage" id="configStage">
+        <div id="config1" class="config-pane is-current">
+          <p class="config-help">Parte de la entrada base y del porcentaje de incremento. Previsualizar arma los niveles; puedes corregir cada importe antes de aplicar.</p>
+          <div class="fields">
             <div>
-              <label class="text-sm font-medium">Cantidad de martingalas</label>
-              <input id="cfg1Cantidad" type="number" min="1" value="5" class="mt-1 w-full rounded-lg border p-2"
-                onchange="generarCamposConfig1()" />
+              <label class="field-label" for="cfg1Cantidad"><i data-lucide="layers"></i>Martingalas, sin la base</label>
+              <input id="cfg1Cantidad" class="field" type="number" min="1" value="5" inputmode="numeric" />
             </div>
             <div>
-              <label class="text-sm font-medium">Cantidad de entradas</label>
-              <input id="cfg1Entradas" type="number" min="1" class="mt-1 w-full rounded-lg border p-2" />
+              <label class="field-label" for="cfg1Entradas"><i data-lucide="repeat"></i>Entradas por día</label>
+              <input id="cfg1Entradas" class="field" type="number" min="1" inputmode="numeric" />
+              <p class="hint">Necesaria para simular.</p>
             </div>
             <div>
-              <label class="text-sm font-medium">Payout (decimal)</label>
-              <input id="cfg1Payout" type="number" step="0.01" min="0" value="0.84"
-                class="mt-1 w-full rounded-lg border p-2" />
+              <label class="field-label" for="cfg1Payout"><i data-lucide="percent"></i>Payout</label>
+              <input id="cfg1Payout" class="field" type="number" step="0.01" min="0" value="0.84" inputmode="decimal" />
+              <p class="hint">Se multiplica por la base y por las entradas.</p>
             </div>
             <div>
-              <label class="text-sm font-medium">Multiplicador (%)</label>
-              <input id="cfg1Multiplier" type="number" step="0.1" min="0" value="120"
-                class="mt-1 w-full rounded-lg border p-2" />
+              <label class="field-label" for="cfg1Multiplier"><i data-lucide="trending-up"></i>Multiplicador (%)</label>
+              <input id="cfg1Multiplier" class="field" type="number" step="0.1" min="0" value="120" inputmode="decimal" />
             </div>
-          </div>
-
-          <div id="cfg1Multiplicadores" class="space-y-2" style="max-height:240px; overflow-y:auto; padding-right:6px;">
-            <!-- Campos generados dinámicamente -->
-          </div>
-          <div class="mt-3">
-            <button onclick="previsualizarConfig1()"
-              class="px-4 py-2 bg-soft-blue-500 text-white rounded-lg">Previsualizar</button>
+            <div id="cfg1Multiplicadores" class="span-2"></div>
+            <div class="span-2">
+              <button type="button" class="btn btn-ghost" onclick="previsualizarConfig1()"><i data-lucide="eye"></i>Previsualizar</button>
+            </div>
           </div>
         </div>
 
-        <!-- Config 2 -->
-        <div id="config2" class="hidden">
-          <div class="grid grid-cols-2 gap-3 mb-2 justify-items-end">
+        <div id="config2" class="config-pane" aria-hidden="true">
+          <p class="config-help">Reparte el USD disponible en una serie geométrica. La entrada base se calcula para que la suma de los tramos coincida con ese capital.</p>
+          <div class="fields">
             <div>
-              <label class="text-sm font-medium text-right">USD disponible</label>
-              <input id="cfg2UsdDisponible" type="number" step="0.01" min="0" value="456.48"
-                class="mt-1 w-full rounded-lg border p-2" />
+              <label class="field-label" for="cfg2UsdDisponible"><i data-lucide="circle-dollar-sign"></i>USD disponible</label>
+              <input id="cfg2UsdDisponible" class="field" type="number" step="0.01" min="0" value="456.48" inputmode="decimal" />
             </div>
             <div>
-              <label class="text-sm font-medium text-right">USD ganancia (opcional)</label>
-              <input id="cfg2UsdGanancia" type="number" step="0.01" min="0" placeholder="Opcional"
-                class="mt-1 w-full rounded-lg border p-2" />
+              <label class="field-label" for="cfg2UsdGanancia"><i data-lucide="plus"></i>USD ganancia, opcional</label>
+              <input id="cfg2UsdGanancia" class="field" type="number" step="0.01" min="0" placeholder="Opcional" inputmode="decimal" />
             </div>
             <div>
-              <label class="text-sm font-medium text-right">Multiplicador (%)</label>
-              <input id="cfg2Mul" type="number" step="1" min="0" value="120"
-                class="mt-1 w-full rounded-lg border p-2" />
+              <label class="field-label" for="cfg2Mul"><i data-lucide="trending-up"></i>Multiplicador (%)</label>
+              <input id="cfg2Mul" class="field" type="number" step="1" min="0" value="120" inputmode="decimal" />
             </div>
             <div>
-              <label class="text-sm font-medium text-right">Cantidad de martingalas</label>
-              <input id="cfg2Cantidad" type="number" min="1" placeholder="Ej: 5"
-                class="mt-1 w-full rounded-lg border p-2" />
+              <label class="field-label" for="cfg2Cantidad"><i data-lucide="layers"></i>Martingalas, sin la base</label>
+              <input id="cfg2Cantidad" class="field" type="number" min="1" placeholder="Ej. 5" inputmode="numeric" />
             </div>
             <div>
-              <label class="text-sm font-medium text-right">Cantidad de entradas</label>
-              <input id="cfg2Entradas" type="number" min="1" placeholder="Ej: 1"
-                class="mt-1 w-full rounded-lg border p-2" />
+              <label class="field-label" for="cfg2Entradas"><i data-lucide="repeat"></i>Entradas por día</label>
+              <input id="cfg2Entradas" class="field" type="number" min="1" placeholder="Ej. 1" inputmode="numeric" />
+              <p class="hint">Necesaria para simular.</p>
             </div>
             <div>
-              <label class="text-sm font-medium text-right">Payout (decimal)</label>
-              <input id="cfg2Payout" type="number" step="0.01" min="0" value="0.84"
-                class="mt-1 w-full rounded-lg border p-2" />
+              <label class="field-label" for="cfg2Payout"><i data-lucide="percent"></i>Payout</label>
+              <input id="cfg2Payout" class="field" type="number" step="0.01" min="0" value="0.84" inputmode="decimal" />
             </div>
-            <div>
-              <label class="text-sm font-medium text-right">Entrada base (calculada)</label>
-              <input id="cfg2Base" type="number" step="0.01" min="0.01" value="1"
-                class="mt-1 w-full rounded-lg border p-2" readonly />
+            <div class="span-2">
+              <label class="field-label" for="cfg2Base"><i data-lucide="equal"></i>Entrada base calculada</label>
+              <input id="cfg2Base" class="field" type="number" step="0.01" min="0" value="" placeholder="Se calcula" readonly />
+            </div>
+            <div class="span-2">
+              <button type="button" class="btn btn-ghost" onclick="previsualizarConfig2()"><i data-lucide="eye"></i>Previsualizar</button>
+              <div id="cfg2Preview" class="preview"></div>
             </div>
           </div>
-
-          <div class="mb-3">
-            <button onclick="previsualizarConfig2()"
-              class="px-4 py-2 bg-soft-blue-600 text-white rounded-lg">Previsualizar</button>
-          </div>
-
-          <div id="cfg2Preview" class="text-sm text-soft-gray-600"></div>
         </div>
-
-        <div class="flex justify-end space-x-2 mt-4">
-          <button onclick="cerrarConfiguracion()" class="px-4 py-2 rounded-lg bg-soft-gray-100">Cancelar</button>
-          <button onclick="aplicarConfiguracion()"
-            class="px-4 py-2 rounded-lg bg-soft-blue-600 text-white">Aceptar</button>
         </div>
+      </form>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="aplicarConfiguracion()"><i data-lucide="check"></i>Aplicar escala</button>
       </div>
     </div>
   </div>
 
+  <div id="toast" class="toast" hidden role="status"></div>
+  <div id="navScrim" class="nav-scrim" hidden></div>
+
+  <div id="app">
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <aside id="sidebar" class="app-nav">
+      <button type="button" class="brand-btn" onclick="mostrarVista('panel')">
+        <span class="brand-name">Martingala</span>
+        <span class="brand-sub">Simulador</span>
+      </button>
+      <nav class="nav-scroll" aria-label="Secciones">
+        <p class="nav-label">Operación</p>
+        <button type="button" class="nav-link is-active" data-nav="panel" aria-current="page" onclick="mostrarVista('panel')">
+          <i data-lucide="layout-dashboard"></i><span>Panel</span>
+        </button>
+        <button type="button" class="nav-link" data-nav="niveles" onclick="mostrarVista('niveles')">
+          <i data-lucide="layers"></i><span>Niveles</span>
+        </button>
+        <button type="button" class="nav-link" data-nav="historial" onclick="mostrarVista('historial')">
+          <i data-lucide="history"></i><span>Historial</span>
+        </button>
+        <p class="nav-label">Lectura</p>
+        <button type="button" class="nav-link" id="graficoBtn" data-nav="analisis" onclick="abrirGrafico()">
+          <i data-lucide="chart-line"></i><span>Análisis</span>
+        </button>
+        <p class="nav-label">Sistema</p>
+        <button type="button" class="nav-link" id="paramNav" aria-haspopup="dialog" aria-controls="configModal" aria-expanded="true" onclick="abrirConfiguracion()">
+          <i data-lucide="settings"></i><span>Parámetros</span>
+        </button>
+      </nav>
+      <div class="side-foot">
+        <p class="kicker">Sesión</p>
+        <strong class="side-day"><i data-lucide="calendar"></i><span id="diaActualSide">Inicio</span></strong>
+        <p class="side-meta">Factor <span id="factorSide">1.0000</span></p>
+        <p class="side-meta" id="sideEscala">Sin escala</p>
+      </div>
+    </aside>
+
+    <div class="min-h-screen lg:pl-[232px]">
+      <header class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-paper px-4 sm:px-8 lg:px-10">
+        <button type="button" id="menuBtn" class="btn btn-ghost btn-icon only-mobile" aria-label="Abrir navegación" aria-expanded="false" aria-controls="sidebar">
+          <i data-lucide="menu"></i>
+        </button>
+        <p class="min-w-0 flex-1 truncate text-[13px] text-mute">
+          Sesión · <span id="diaActual" class="text-ink">Inicio</span>
+        </p>
+        <button type="button" class="btn btn-ghost hide-xs" onclick="abrirConfiguracion()"><i data-lucide="sliders-horizontal"></i>Parámetros</button>
+        <button type="button" class="btn btn-primary shrink-0" onclick="simularDia()">
+          <i data-lucide="play"></i>
+          <span class="full-label">Simular día</span>
+          <span class="short-label">Simular</span>
+        </button>
+      </header>
+
+      <main id="contenido" class="px-4 pb-16 pt-7 sm:px-8 sm:pb-20 sm:pt-8 lg:px-10 lg:pb-24 lg:pt-9">
+        <div class="max-w-[1120px]">
+          <header class="mb-9">
+            <h1 class="page-title text-[22px] font-medium tracking-tight text-ink"><span id="vistaIcono" class="page-mark"><i data-lucide="layout-dashboard"></i></span><span id="vistaTitulo">Panel</span></h1>
+            <p id="vistaBajada" class="mt-2 max-w-[52ch] text-[13.5px] leading-relaxed text-mute">Capital, escala y cierres de la simulación en curso.</p>
+          </header>
+
+          <div id="view-panel" class="view is-active">
+            <section id="metricas" class="metrics" aria-live="polite" aria-label="Indicadores">
+              <div>
+                <p class="kicker"><i data-lucide="wallet"></i>Patrimonio</p>
+                <p class="figure figure-lg" id="totalConGananciaDisplay">$0.00</p>
+                <p class="meta" id="patrimonioMeta">Sin escala aplicada</p>
+              </div>
+              <div>
+                <p class="kicker"><i data-lucide="trending-up"></i>Ganancia del día</p>
+                <p class="figure" id="gananciaDisplay">$0.00</p>
+                <p class="meta" id="gananciaMeta">Aparece con el primer cierre</p>
+              </div>
+              <div>
+                <p class="kicker"><i data-lucide="flag"></i>Capital inicial</p>
+                <p class="figure" id="recursoInicialDisplay">$0.00</p>
+                <p class="meta">Referencia del día 1</p>
+              </div>
+              <div>
+                <p class="kicker" title="Patrimonio de este cierre dividido por el patrimonio anterior"><i data-lucide="gauge"></i>Factor de ajuste</p>
+                <p class="figure" id="factorAjusteDisplay">1.0000</p>
+                <p class="meta" id="factorMeta">Sin ajuste aplicado</p>
+              </div>
+            </section>
+
+            <section class="mt-14" aria-labelledby="escalaTitulo">
+              <div class="mb-5 flex items-baseline justify-between gap-4">
+                <h2 id="escalaTitulo" class="section-title text-[15px] font-medium tracking-tight text-ink"><i data-lucide="rows-3"></i>Escala vigente</h2>
+                <button type="button" class="linkish" onclick="mostrarVista('niveles')">Detalle<i data-lucide="arrow-up-right"></i></button>
+              </div>
+              <div id="escalaRuler">
+                <p class="lede-flat text-[13px] leading-relaxed text-mute">Define los parámetros para construir los tramos.</p>
+              </div>
+            </section>
+
+            <div class="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.8fr)] lg:gap-16">
+              <section>
+                <h2 class="section-title text-[15px] font-medium tracking-tight text-ink"><i data-lucide="arrow-left-right"></i>Contra el día 1</h2>
+                <p class="mt-1.5 max-w-[48ch] text-[13px] leading-relaxed text-mute">Variación del patrimonio y del nivel 1 respecto a la escala aplicada.</p>
+                <div class="reads">
+                  <div>
+                    <p class="kicker"><i data-lucide="minus"></i>Diferencia</p>
+                    <p class="figure" id="diferenciaDia1Display">$0.00</p>
+                  </div>
+                  <div>
+                    <p class="kicker"><i data-lucide="percent"></i>Patrimonio</p>
+                    <p class="figure" id="porcentajeCambioDisplay">0.00%</p>
+                  </div>
+                  <div>
+                    <p class="kicker" title="Cambio del nivel 1 frente al valor guardado al aplicar la escala"><i data-lucide="layers"></i>Nivel 1</p>
+                    <p class="figure" id="nuevoPorcentajeDisplay">0.00%</p>
+                  </div>
+                </div>
+                <div class="formula">
+                  <p class="kicker"><i data-lucide="equal"></i>Si simulas ahora</p>
+                  <p id="formulaLine" class="formula-eq">Aún no hay entrada base.</p>
+                  <p id="formulaMeta" class="meta">La ganancia del día es base × entradas × payout.</p>
+                </div>
+              </section>
+              <section class="lg:border-l lg:border-line lg:pl-10">
+                <h2 class="section-title text-[15px] font-medium tracking-tight text-ink"><i data-lucide="list"></i>De la sesión</h2>
+                <p class="mt-1.5 text-[13px] leading-relaxed text-mute">Valores con los que se calcula el siguiente día.</p>
+                <dl class="facts">
+                  <div><dt><i data-lucide="percent"></i>Payout</dt><dd id="sesionPayout">—</dd></div>
+                  <div><dt><i data-lucide="repeat"></i>Entradas por día</dt><dd id="sesionEntradas">—</dd></div>
+                  <div><dt><i data-lucide="layers"></i>Tramos</dt><dd id="sesionTramos">—</dd></div>
+                  <div><dt><i data-lucide="sigma"></i>Suma de la escala</dt><dd id="sesionSuma">—</dd></div>
+                </dl>
+              </section>
+            </div>
+
+            <section class="mt-20 border-t border-line pt-8">
+              <div class="mb-5 flex items-baseline justify-between gap-4">
+                <h2 class="section-title text-[15px] font-medium tracking-tight text-ink"><i data-lucide="history"></i>Cierres recientes</h2>
+                <button type="button" class="linkish" onclick="mostrarVista('historial')">Ver todos<i data-lucide="arrow-up-right"></i></button>
+              </div>
+              <div id="historialReciente">
+                <div class="empty">
+                  <span class="empty-mark"><i data-lucide="history"></i></span>
+                  <div>
+                    <p class="text-[14px] font-medium text-ink">Sin cierres todavía</p>
+                    <p class="mt-1 text-[13px] leading-relaxed text-mute">Simula un día para anotar ganancia, patrimonio y factor.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div id="view-niveles" class="view">
+            <p id="nivelesResumen" class="text-[13px] text-mute" hidden></p>
+            <div id="multiplicadoresGrid" class="mt-6">
+              <div class="empty">
+                <span class="empty-mark"><i data-lucide="layers"></i></span>
+                <div>
+                  <p class="text-[14px] font-medium text-ink">Sin escala</p>
+                  <p class="mt-1 text-[13px] leading-relaxed text-mute">Cuando apliques una configuración, aquí verás cada tramo, su peso y el capital acumulado.</p>
+                  <p class="empty-actions"><button type="button" class="linkish" onclick="abrirConfiguracion()"><i data-lucide="sliders-horizontal"></i>Abrir parámetros</button></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="view-historial" class="view">
+            <p id="historialResumen" class="text-[13px] leading-relaxed text-mute">Esta sesión todavía no tiene días.</p>
+            <div id="historialVacio" class="mt-8">
+              <div class="empty">
+                <span class="empty-mark"><i data-lucide="history"></i></span>
+                <div>
+                  <p class="text-[14px] font-medium text-ink">Sin cierres todavía</p>
+                  <p class="mt-1 text-[13px] leading-relaxed text-mute">Cada simulación anota la ganancia del día, el patrimonio y el factor de ajuste.</p>
+                </div>
+              </div>
+            </div>
+            <div id="historialTabla" class="mt-6" hidden></div>
+          </div>
+
+          <div id="view-analisis" class="view">
+            <section class="metrics metrics-3" aria-label="Último cierre">
+              <div>
+                <p class="kicker"><i data-lucide="flag"></i>Capital inicial</p>
+                <p class="figure" id="capitalInicialGrafico">$0.00</p>
+                <p class="meta">Referencia fija</p>
+              </div>
+              <div>
+                <p class="kicker"><i data-lucide="trending-up"></i>Última ganancia</p>
+                <p class="figure" id="gananciaDiaGrafico">$0.00</p>
+                <p class="meta">Cierre más reciente</p>
+              </div>
+              <div>
+                <p class="kicker"><i data-lucide="wallet"></i>Patrimonio</p>
+                <p class="figure" id="totalAcumuladoGrafico">$0.00</p>
+                <p class="meta" id="totalAcumuladoDelta">Sin cierres</p>
+              </div>
+            </section>
+
+            <div id="analisisVacio" class="mt-10">
+              <div class="empty">
+                <span class="empty-mark"><i data-lucide="chart-line"></i></span>
+                <div>
+                  <p class="text-[14px] font-medium text-ink">Sin serie todavía</p>
+                  <p class="mt-1 text-[13px] leading-relaxed text-mute">El gráfico usa los cierres de esta sesión. Simula al menos un día.</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="analisisCharts" hidden>
+              <div id="controlesNavegacion" class="pager" hidden>
+                <button type="button" id="btnAnterior" class="btn btn-ghost" onclick="navegarGrafico('anterior')"><i data-lucide="chevron-left"></i>Anterior</button>
+                <p>Días <span id="rangoActual" class="tabular-nums text-ink">—</span> de <span id="totalDias" class="tabular-nums text-ink">—</span></p>
+                <button type="button" id="btnSiguiente" class="btn btn-ghost" onclick="navegarGrafico('siguiente')">Siguiente<i data-lucide="chevron-right"></i></button>
+              </div>
+
+              <section class="mt-14">
+                <div class="chart-head">
+                  <div>
+                    <h2 class="section-title text-[15px] font-medium tracking-tight text-ink"><i data-lucide="chart-line"></i>Patrimonio al cierre</h2>
+                    <p id="ventanaResumen" class="mt-2 max-w-[62ch] text-[13px] leading-relaxed text-mute">Cada punto es el cierre de un día.</p>
+                  </div>
+                  <p class="legend">
+                    <span><i class="swatch"></i>Patrimonio</span>
+                    <span id="leyendaReferencia"><i class="swatch swatch-dash"></i>Capital inicial</span>
+                  </p>
+                </div>
+                <div class="plot">
+                  <canvas id="graficoCanvas"></canvas>
+                  <div id="chartTip" class="tip" role="tooltip"></div>
+                </div>
+              </section>
+
+              <section class="mt-16">
+                <div class="chart-head">
+                  <div>
+                    <h2 class="section-title text-[15px] font-medium tracking-tight text-ink"><i data-lucide="chart-column"></i>Ganancia de cada día</h2>
+                    <p class="mt-2 max-w-[62ch] text-[13px] leading-relaxed text-mute">Mismo tramo de días que la curva de arriba. La escala parte de cero.</p>
+                  </div>
+                </div>
+                <div class="plot plot-short">
+                  <canvas id="graficoGanancias"></canvas>
+                  <div id="chartTipBarras" class="tip" role="tooltip"></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
     let dia = 1;
-    // Al cargar por primera vez, inicializamos en cero y mostramos el modal de configuración
     let multiplicadores = [];
     let recursoInicial = 0;
-    let recursoInicialDia1 = 0; // Guardamos el valor inicial del día 1 (ahora editable desde UI)
-    let patrimonioActual = 0; // Total con ganancia (no altera recursoInicialDia1)
-    let initialMultiplicadores = null; // copia de multiplicadores al aceptar configuración (referencia día 1)
+    let recursoInicialDia1 = 0;
+    let patrimonioActual = 0;
+    let initialMultiplicadores = null;
     let payout = 0.84;
-    let entriesCount = 0; // cantidad de entradas configurable desde UI
+    let entriesCount = 0;
     let historial = [];
 
-    // Inicializar la interfaz
-    document.addEventListener('DOMContentLoaded', function () {
-      // Mostrar todo en cero inicialmente
-      actualizarInterfaz();
-      renderizarMultiplicadores();
-      generarCamposConfig1();
-      // Abrir modal de configuración al inicio
-      abrirConfiguracion();
-    });
+    let chartInstance = null;
+    let chartGanancias = null;
+    let diasPorPagina = 16;
+    let paginaActual = 0;
+    let vistaActual = 'panel';
+    let toastTimer = null;
+
+    const FONT = '"IBM Plex Sans", "Segoe UI", sans-serif';
+    const C = {
+      line: '#070E16',
+      bar: '#070E16',
+      faint: '#8A9BB3',
+      grid: '#E6EDF5',
+      ref: '#A8B8CE',
+      loss: '#B23B3B'
+    };
+    const VISTAS = {
+      panel: {
+        titulo: 'Panel',
+        bajada: 'Capital, escala y cierres de la simulación en curso.',
+        icono: 'layout-dashboard'
+      },
+      niveles: {
+        titulo: 'Niveles',
+        bajada: 'Cada tramo de la martingala y su peso en el capital comprometido.',
+        icono: 'layers'
+      },
+      historial: {
+        titulo: 'Historial',
+        bajada: 'Cierres de esta sesión, del más reciente al primero.',
+        icono: 'history'
+      },
+      analisis: {
+        titulo: 'Análisis',
+        bajada: 'Patrimonio y ganancia diaria, con el capital inicial como referencia.',
+        icono: 'chart-line'
+      }
+    };
+
+    function dinero(n, signed) {
+      const value = Number.isFinite(Number(n)) ? Number(n) : 0;
+      const abs = Math.abs(value).toFixed(2);
+      if (signed) {
+        if (value > 0) return '+$' + abs;
+        if (value < 0) return '−$' + abs;
+        return '$' + abs;
+      }
+      return (value < 0 ? '−$' : '$') + abs;
+    }
+
+    function pct(n) {
+      const value = Number.isFinite(Number(n)) ? Number(n) : 0;
+      const abs = Math.abs(value).toFixed(2);
+      if (value > 0) return '+' + abs + '%';
+      if (value < 0) return '−' + abs + '%';
+      return abs + '%';
+    }
+
+    function pintarSigno(el, value) {
+      if (!el) return;
+      el.classList.toggle('is-up', value > 0);
+      el.classList.toggle('is-down', value < 0);
+    }
+
+    function reduceMotion() {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function icono(nombre) {
+      return '<i data-lucide="' + nombre + '"></i>';
+    }
+
+    function iconos(root) {
+      if (!window.lucide) return;
+      window.lucide.createIcons({
+        root: root || document,
+        attrs: { 'stroke-width': '1.5', 'aria-hidden': 'true' }
+      });
+    }
+
+    function bloqueVacio(nombre, titulo, texto, accion) {
+      return '<div class="empty"><span class="empty-mark">' + icono(nombre) + '</span><div>' +
+        '<p class="text-[14px] font-medium text-ink">' + titulo + '</p>' +
+        '<p class="mt-1 text-[13px] leading-relaxed text-mute">' + texto + '</p>' +
+        (accion || '') + '</div></div>';
+    }
+
+    const textoVisto = Object.create(null);
+    function ponerTexto(id, texto, valor) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const cambio = textoVisto[id] !== undefined && textoVisto[id] !== texto;
+      el.textContent = texto;
+      textoVisto[id] = texto;
+      if (valor !== undefined) pintarSigno(el, valor);
+      if (cambio && !reduceMotion()) {
+        el.classList.remove('is-tick');
+        void el.offsetWidth;
+        el.classList.add('is-tick');
+      }
+    }
+
+    function notificar(mensaje, ok) {
+      const t = document.getElementById('toast');
+      t.hidden = false;
+      t.classList.remove('is-in');
+      t.innerHTML = icono(ok ? 'check' : 'circle-alert') + '<span></span>';
+      t.lastElementChild.textContent = mensaje;
+      iconos(t);
+      if (!reduceMotion()) {
+        void t.offsetWidth;
+        t.classList.add('is-in');
+      }
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.hidden = true; }, 4600);
+    }
+
+    function toggleNav(force) {
+      const nav = document.getElementById('sidebar');
+      const scrim = document.getElementById('navScrim');
+      const open = typeof force === 'boolean' ? force : !nav.classList.contains('is-open');
+      nav.classList.toggle('is-open', open);
+      scrim.hidden = !open;
+      document.getElementById('menuBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+      const mobile = window.matchMedia('(max-width: 1023px)').matches;
+      nav.inert = mobile && !open;
+    }
+
+    let vistaToken = 0;
+
+    function mostrarVista(id) {
+      if (!VISTAS[id]) return Promise.resolve();
+      toggleNav(false);
+      if (id === vistaActual) return Promise.resolve();
+      const token = ++vistaToken;
+      const salir = document.getElementById('view-' + vistaActual);
+      return new Promise(function (resolve) {
+      const entrar = function () {
+        if (token !== vistaToken) { resolve(); return; }
+        vistaActual = id;
+        const next = document.getElementById('view-' + id);
+        document.querySelectorAll('.view').forEach(function (view) {
+          view.style.opacity = '';
+          view.style.transform = '';
+          view.classList.toggle('is-active', view === next);
+        });
+        document.querySelectorAll('[data-nav]').forEach(function (btn) {
+          const on = btn.dataset.nav === id;
+          btn.classList.toggle('is-active', on);
+          if (on) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
+        });
+        document.getElementById('vistaTitulo').textContent = VISTAS[id].titulo;
+        document.getElementById('vistaBajada').textContent = VISTAS[id].bajada;
+        document.title = 'Martingala — ' + VISTAS[id].titulo;
+        const mark = document.getElementById('vistaIcono');
+        if (mark && VISTAS[id].icono) {
+          mark.innerHTML = icono(VISTAS[id].icono);
+          iconos(mark);
+        }
+        if (next && window.animar && !reduceMotion()) {
+          next.style.opacity = '0';
+          window.animar(next);
+        }
+        resolve();
+      };
+      if (salir && salir.classList.contains('is-active') && window.animar && !reduceMotion()) {
+        Promise.resolve(window.animar(salir, { out: true })).then(entrar);
+      } else {
+        entrar();
+      }
+      });
+    }
 
     function actualizarInterfaz() {
-      const diaTexto = dia === 1 ? 'Inicio' : `Día ${dia - 1}`;
-      document.getElementById('diaActual').textContent = diaTexto;
-      document.getElementById('recursoInicialDisplay').textContent = `$${(recursoInicialDia1 || 0).toFixed(2)}`;
-      document.getElementById('totalConGananciaDisplay').textContent = `$${(patrimonioActual || recursoInicialDia1 || 0).toFixed(2)}`;
-      document.getElementById('factorAjusteDisplay').textContent = '1.0000';
+      const diaTexto = dia === 1 ? 'Inicio' : ('Día ' + (dia - 1));
+      ponerTexto('diaActual', diaTexto);
+      ponerTexto('diaActualSide', diaTexto);
 
-      // Mostrar/ocultar botón del gráfico
-      const graficoBtn = document.getElementById('graficoBtn');
-      if (dia > 1) {
-        graficoBtn.classList.remove('hidden');
+      const patrimonio = patrimonioActual || recursoInicialDia1 || 0;
+      ponerTexto('recursoInicialDisplay', dinero(recursoInicialDia1 || 0));
+      ponerTexto('totalConGananciaDisplay', dinero(patrimonio));
+
+      const ultimo = historial[0];
+      const factor = ultimo ? +ultimo.factor : 1;
+      const ganancia = ultimo ? +ultimo.ganancia : 0;
+      ponerTexto('factorAjusteDisplay', factor.toFixed(4));
+      ponerTexto('factorSide', factor.toFixed(4));
+      ponerTexto('gananciaDisplay', dinero(ganancia), ganancia);
+
+      const pMeta = document.getElementById('patrimonioMeta');
+      if (!historial.length) {
+        pMeta.textContent = multiplicadores.length ? 'Listo para el primer día' : 'Sin escala aplicada';
+        pintarSigno(pMeta, 0);
+      } else if (recursoInicialDia1) {
+        const delta = patrimonio - recursoInicialDia1;
+        const p = (delta / recursoInicialDia1) * 100;
+        pMeta.textContent = dinero(delta, true) + ' · ' + pct(p) + ' frente al inicio';
+        pintarSigno(pMeta, delta);
       } else {
-        graficoBtn.classList.add('hidden');
+        pMeta.textContent = 'Sin referencia inicial';
+        pintarSigno(pMeta, 0);
       }
+
+      document.getElementById('gananciaMeta').textContent = historial.length
+        ? (entriesCount + (entriesCount === 1 ? ' entrada' : ' entradas') + ' · payout ' + Number(payout).toFixed(2))
+        : 'Aparece con el primer cierre';
+      document.getElementById('factorMeta').textContent = historial.length
+        ? 'Sobre el patrimonio anterior'
+        : 'Sin ajuste aplicado';
+
+      const suma = multiplicadores.reduce(function (a, b) { return a + (+b || 0); }, 0);
+      document.getElementById('sesionPayout').textContent = multiplicadores.length ? Number(payout).toFixed(2) : '—';
+      document.getElementById('sesionEntradas').textContent = entriesCount ? String(entriesCount) : '—';
+      document.getElementById('sesionTramos').textContent = multiplicadores.length
+        ? (multiplicadores.length === 1 ? 'Solo base' : (multiplicadores.length - 1) + ' + base')
+        : '—';
+      document.getElementById('sesionSuma').textContent = multiplicadores.length ? dinero(suma) : '—';
+      document.getElementById('sideEscala').textContent = multiplicadores.length
+        ? (multiplicadores.length + (multiplicadores.length === 1 ? ' tramo' : ' tramos'))
+        : 'Sin escala';
+
+      const fmeta = document.getElementById('formulaMeta');
+      if (!multiplicadores.length) {
+        ponerTexto('formulaLine', 'Aún no hay entrada base.');
+        fmeta.textContent = 'La ganancia del día es base × entradas × payout.';
+      } else if (!entriesCount) {
+        ponerTexto('formulaLine', 'Falta la cantidad de entradas.');
+        fmeta.textContent = 'Indícala en Parámetros para poder simular.';
+      } else {
+        const base = +multiplicadores[0] || 0;
+        const g = +(base * entriesCount * payout).toFixed(2);
+        ponerTexto('formulaLine', dinero(base) + ' × ' + entriesCount + ' × ' + Number(payout).toFixed(2) + ' = ' + dinero(g));
+        fmeta.textContent = 'Es la ganancia que se anotaría al simular ahora.';
+      }
+
+      document.getElementById('graficoBtn').classList.toggle('is-live', historial.length > 0);
+    }
+
+    function filaNivel(i, label, value) {
+      const shown = value === '' || value === null || value === undefined ? '' : value;
+      return '<div class="level-row">' +
+        '<label for="cfg1Mult_' + i + '">' + label + '</label>' +
+        '<input id="cfg1Mult_' + i + '" type="number" step="0.01" min="0" value="' + shown + '" class="field" inputmode="decimal" />' +
+        '</div>';
     }
 
     function renderizarMultiplicadores() {
       const grid = document.getElementById('multiplicadoresGrid');
-      grid.innerHTML = '';
+      const ruler = document.getElementById('escalaRuler');
+      const resumen = document.getElementById('nivelesResumen');
 
-      multiplicadores.forEach((mult, index) => {
-        const card = document.createElement('div');
-        card.className = 'bg-soft-gray-50 rounded-xl p-4 border border-soft-gray-200 hover:border-soft-blue-300 transition-all duration-200 hover:shadow-md';
-
-        // Color diferente para el primer multiplicador (entrada base)
-        const isBase = index === 0;
-        const bgColor = isBase ? 'bg-soft-blue-100 border-soft-blue-200' : 'bg-soft-gray-50 border-soft-gray-200';
-        card.className = `${bgColor} rounded-xl p-4 hover:shadow-md transition-all duration-200`;
-
-        card.innerHTML = `
-          <div class="text-center">
-            <div class="w-8 h-8 mx-auto mb-2 ${isBase ? 'bg-soft-blue-600' : 'bg-soft-gray-400'} rounded-lg flex items-center justify-center">
-              <span class="text-white font-bold text-sm">${index + 1}</span>
-            </div>
-            <p class="text-xs font-medium text-soft-gray-600 mb-1">${isBase ? 'Base' : `Nivel ${index}`}</p>
-            <p class="text-lg font-bold ${isBase ? 'text-soft-blue-700' : 'text-soft-gray-800'}">${(+mult).toFixed(2)}</p>
-          </div>
-        `;
-
-        grid.appendChild(card);
-      });
-    }
-
-    // Simula un día usando los multiplicadores actuales, entradas y payout
-    function simularDia() {
-      if (!multiplicadores || multiplicadores.length === 0) {
-        alert('Configura primero los multiplicadores en Configuración.');
-        abrirConfiguracion();
+      if (!multiplicadores || !multiplicadores.length) {
+        if (ruler) {
+          ruler.innerHTML = '<p class="lede-flat text-[13px] leading-relaxed text-mute">Define los parámetros para construir los tramos.</p>';
+        }
+        if (grid) {
+          grid.innerHTML = bloqueVacio(
+            'layers',
+            'Sin escala',
+            'Cuando apliques una configuración, aquí verás cada tramo, su peso y el capital acumulado.',
+            '<p class="empty-actions"><button type="button" class="linkish" onclick="abrirConfiguracion()">' + icono('sliders-horizontal') + 'Abrir parámetros</button></p>'
+          );
+          iconos(grid);
+        }
+        if (resumen) resumen.hidden = true;
         return;
       }
 
+      const nums = multiplicadores.map(function (m) { return +m || 0; });
+      const max = Math.max.apply(null, nums.concat([0]));
+      const base = nums[0] || 0;
+      let acc = 0;
+      const rows = nums.map(function (mult, index) {
+        const importe = +mult.toFixed(2);
+        acc = +(acc + importe).toFixed(2);
+        const ratio = base ? importe / base : 0;
+        return { importe: importe, index: index, ratio: ratio, acc: acc };
+      });
+      const sumaVisible = acc;
+      const body = rows.map(function (row) {
+        const peso = sumaVisible ? (row.importe / sumaVisible) * 100 : 0;
+        const width = max ? (row.importe / max) * 100 : 0;
+        const nombre = row.index === 0 ? 'Base' : ('Nivel ' + row.index);
+        return '<tr class="' + (row.index === 0 ? 'is-base' : '') + '">' +
+          '<th scope="row" class="cell-title">' + nombre + '</th>' +
+          '<td class="num" data-label="Importe">' + dinero(row.importe) + '</td>' +
+          '<td class="cell-bar"><span class="track"><span style="width:' + width.toFixed(2) + '%"></span></span></td>' +
+          '<td class="num" data-label="Peso">' + peso.toFixed(1) + '%</td>' +
+          '<td class="num" data-label="vs base">' + row.ratio.toFixed(2) + '×</td>' +
+          '<td class="num" data-label="Acumulado">' + dinero(row.acc) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      if (resumen) {
+        resumen.hidden = false;
+        resumen.textContent = nums.length + (nums.length === 1 ? ' importe' : ' importes') +
+          ' · de ' + dinero(nums[0]) + ' a ' + dinero(nums[nums.length - 1]) +
+          ' · suma ' + dinero(sumaVisible);
+      }
+      if (ruler) {
+        ruler.innerHTML = '<div class="escala-scroll"><div class="escala-row">' + nums.map(function (mult, index) {
+          const ancho = max ? ((+mult || 0) / max) * 100 : 0;
+          return '<div class="escala-cell' + (index === 0 ? ' is-base' : '') + '">' +
+            '<p class="kicker">' + (index === 0 ? 'Base' : ('Nivel ' + index)) + '</p>' +
+            '<p class="escala-num">' + dinero(mult) + '</p>' +
+            '<span class="track escala-track"><span style="width:' + ancho.toFixed(2) + '%"></span></span></div>';
+        }).join('') + '</div></div>';
+      }
+      if (grid) {
+        grid.innerHTML = '<div class="scroll-x"><table class="sheet sheet-wide">' +
+          '<caption class="sr-only">Tramos de la martingala</caption>' +
+          '<thead><tr>' +
+          '<th scope="col">Tramo</th>' +
+          '<th scope="col" class="num">Importe</th>' +
+          '<th scope="col">Forma</th>' +
+          '<th scope="col" class="num">Peso</th>' +
+          '<th scope="col" class="num">vs base</th>' +
+          '<th scope="col" class="num">Acumulado</th>' +
+          '</tr></thead><tbody>' + body + '</tbody><tfoot><tr>' +
+          '<th scope="row" class="cell-title">Suma</th>' +
+          '<td class="num" data-label="Importe">' + dinero(sumaVisible) + '</td><td></td>' +
+          '<td class="num" data-label="Peso">100%</td><td></td>' +
+          '<td class="num" data-label="Acumulado">' + dinero(sumaVisible) + '</td>' +
+          '</tr></tfoot></table></div>';
+      }
+    }
+
+    function simularDia() {
+      if (!multiplicadores || multiplicadores.length === 0) {
+        notificar('Define la escala en Parámetros antes de simular.');
+        abrirConfiguracion();
+        return;
+      }
       if (!entriesCount || entriesCount <= 0) {
-        alert('Configura la cantidad de entradas en Configuración (Config 1 o Config 2).');
+        notificar('Indica la cantidad de entradas en Parámetros.');
         abrirConfiguracion();
         return;
       }
 
       const entradaBase = multiplicadores[0] || 0;
       const gananciaTotal = +(entradaBase * entriesCount * payout).toFixed(2);
-
-      // Patrimonio previo (si es la primera simulación usamos recursoInicialDia1)
       const patrimonioPrevio = (typeof patrimonioActual === 'number' && patrimonioActual > 0) ? patrimonioActual : (recursoInicialDia1 || 0);
-
-      // Actualizar patrimonio acumulativo
       const nuevoPatrimonio = +(patrimonioPrevio + gananciaTotal).toFixed(2);
-
-      // evitar división por cero; factor relativo al patrimonio previo
       const factorAjuste = (patrimonioPrevio && patrimonioPrevio > 0) ? +(nuevoPatrimonio / patrimonioPrevio).toFixed(4) : 1;
+      const nuevosMultiplicadores = multiplicadores.map(function (m) { return +(m * factorAjuste).toFixed(2); });
 
-      const nuevosMultiplicadores = multiplicadores.map(m => +(m * factorAjuste).toFixed(2));
-
-      // Actualizar historial con patrimonio acumulado
       historial.unshift({ dia: dia, ganancia: gananciaTotal, total: nuevoPatrimonio, factor: factorAjuste });
-
-      // Actualizar valores para el siguiente día sin modificar el recurso inicial estático
       patrimonioActual = nuevoPatrimonio;
       multiplicadores = nuevosMultiplicadores;
       dia++;
 
-      // Actualizar UI
       renderizarMultiplicadores();
-      document.getElementById('diaActual').textContent = `Día ${dia - 1}`;
-      document.getElementById('recursoInicialDisplay').textContent = `$${(recursoInicialDia1 || 0).toFixed(2)}`;
-      document.getElementById('gananciaDisplay').textContent = `$${gananciaTotal.toFixed(2)}`;
-      document.getElementById('totalConGananciaDisplay').textContent = `$${nuevoPatrimonio.toFixed(2)}`;
-      document.getElementById('factorAjusteDisplay').textContent = factorAjuste.toFixed(4);
-
-      // Mostrar botón del gráfico
-      document.getElementById('graficoBtn').classList.remove('hidden');
-
-      // Actualizar historial UI y comparativa
+      actualizarInterfaz();
+      animarFila = true;
       renderHistorial();
       actualizarComparativa();
-
-      // Trigger a visual refresh
-      document.querySelector('main').style.animation = 'none';
-      setTimeout(() => document.querySelector('main').style.animation = 'fadeInDelay 0.3s ease-out', 10);
+      refrescarAnalisisSiVisible();
     }
 
-    // Añade una entrada al historial y actualiza la vista del historial y comparativa
     function agregarAlHistorial(datos) {
       historial.unshift(datos);
       renderHistorial();
       actualizarComparativa();
     }
 
-    // Renderiza el panel de historial (`#historialList`) a partir del array `historial`
+    let animarFila = false;
+
+    function flecha(cls) {
+      if (cls !== 'is-up' && cls !== 'is-down') return '';
+      const d = cls === 'is-up' ? 'M4.5 9.5 L8 6 L11.5 9.5' : 'M4.5 6.5 L8 10 L11.5 6.5';
+      return '<svg class="delta-mark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+    }
+
+    function filaHistorial(item, nueva) {
+      const delta = (+item.total) - (recursoInicialDia1 || 0);
+      const cls = delta > 0 ? 'is-up' : delta < 0 ? 'is-down' : '';
+      return '<tr' + (nueva ? ' class="is-new"' : '') + '>' +
+        '<td class="cell-title">Día ' + item.dia + '</td>' +
+        '<td class="num" data-label="Ganancia">' + dinero(item.ganancia) + '</td>' +
+        '<td class="num" data-label="Patrimonio">' + dinero(item.total) + '</td>' +
+        '<td class="num" data-label="Factor">' + (+item.factor).toFixed(4) + '</td>' +
+        '<td class="num ' + cls + '" data-label="Vs inicio"><span class="delta">' + flecha(cls) + dinero(delta, true) + '</span></td>' +
+        '</tr>';
+    }
+
+    function filasHistorial(lista) {
+      return lista.map(function (item, i) {
+        return filaHistorial(item, animarFila && i === 0);
+      }).join('');
+    }
+
+    function tablaHistorial(filas) {
+      return '<div class="scroll-x"><table class="sheet">' +
+        '<caption class="sr-only">Cierres de la simulación</caption>' +
+        '<thead><tr>' +
+        '<th scope="col">Día</th>' +
+        '<th scope="col" class="num">Ganancia</th>' +
+        '<th scope="col" class="num">Patrimonio</th>' +
+        '<th scope="col" class="num">Factor</th>' +
+        '<th scope="col" class="num">Vs inicio</th>' +
+        '</tr></thead><tbody>' + filas + '</tbody></table></div>';
+    }
+
     function renderHistorial() {
-      const cont = document.getElementById('historialList');
-      cont.innerHTML = '';
-      if (!historial || historial.length === 0) {
-        cont.innerHTML = `
-          <div class="text-center text-soft-gray-500 py-8">
-            <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
-              </path>
-            </svg>
-            <p class="font-medium">Sin simulaciones aún</p>
-            <p class="text-sm">Ejecuta una simulación para ver el historial</p>
-          </div>
-        `;
+      const cont = document.getElementById('historialTabla');
+      const reciente = document.getElementById('historialReciente');
+      const vacio = document.getElementById('historialVacio');
+      const resumen = document.getElementById('historialResumen');
+
+      if (!historial || !historial.length) {
+        if (cont) {
+          cont.hidden = true;
+          cont.innerHTML = '';
+        }
+        if (vacio) vacio.hidden = false;
+        if (reciente) {
+          reciente.innerHTML = bloqueVacio('history', 'Sin cierres todavía', 'Simula un día para anotar ganancia, patrimonio y factor.');
+          iconos(reciente);
+        }
+        if (resumen) resumen.textContent = 'Esta sesión todavía no tiene días.';
         return;
       }
 
-      // Crear entradas del historial
-      historial.forEach(item => {
-        const node = document.createElement('div');
-        node.className = 'flex items-center justify-between p-3 border-b border-soft-gray-100';
-        node.innerHTML = `
-          <div>
-            <div class="text-sm font-medium text-soft-gray-700">Día ${item.dia}</div>
-            <div class="text-xs text-soft-gray-500">Ganancia: $${(+item.ganancia).toFixed(2)}</div>
-          </div>
-          <div class="text-right">
-            <div class="text-sm font-bold text-soft-gray-800">$${(+item.total).toFixed(2)}</div>
-            <div class="text-xs text-soft-gray-500">Factor: ${(+item.factor).toFixed(4)}</div>
-          </div>
-        `;
-        cont.appendChild(node);
-      });
-    }
-
-    // Actualiza la sección "Comparativa vs Día 1" con valores seguros (maneja ceros)
-    function actualizarComparativa() {
-      const diferencia = (recursoInicialDia1 && recursoInicialDia1 > 0) ? +((patrimonioActual || recursoInicialDia1) - recursoInicialDia1).toFixed(2) : 0;
-      const porcentaje = (recursoInicialDia1 && recursoInicialDia1 > 0) ? +((((patrimonioActual || recursoInicialDia1) - recursoInicialDia1) / recursoInicialDia1) * 100).toFixed(2) : 0;
-
-      // Nuevo porcentaje: cambio relativo del Nivel 1 comparado con el Día 1
-      const entradaBaseDia1 = (initialMultiplicadores && initialMultiplicadores.length > 0) ? initialMultiplicadores[0] : ((multiplicadores && multiplicadores.length > 0) ? multiplicadores[0] : 0);
-      const nivel1Dia1 = (initialMultiplicadores && initialMultiplicadores.length > 1) ? initialMultiplicadores[1] : ((multiplicadores && multiplicadores.length > 1) ? multiplicadores[1] : entradaBaseDia1);
-      const nivel1Actual = (multiplicadores && multiplicadores.length > 1) ? multiplicadores[1] : entradaBaseDia1;
-      const nuevoPct = (nivel1Dia1 && nivel1Dia1 > 0) ? +(((nivel1Actual - nivel1Dia1) / nivel1Dia1) * 100).toFixed(2) : 0;
-
-      document.getElementById('diferenciaDia1Display').textContent = `$${diferencia >= 0 ? '+' : ''}${diferencia.toFixed(2)}`;
-      document.getElementById('porcentajeCambioDisplay').textContent = `${porcentaje >= 0 ? '+' : ''}${porcentaje.toFixed(2)}%`;
-      document.getElementById('nuevoPorcentajeDisplay').textContent = `${nuevoPct >= 0 ? '+' : ''}${nuevoPct.toFixed(2)}%`;
-    }
-
-    // Funciones del gráfico
-    function abrirGrafico() {
-      const modal = document.getElementById('graficoModal');
-      modal.classList.remove('hidden');
-
-      // Actualizar métricas del gráfico
-      document.getElementById('capitalInicialGrafico').textContent = `$${recursoInicialDia1.toFixed(2)}`;
-
-      if (historial.length > 0) {
-        const ultimaGanancia = historial[0].ganancia;
-        const totalActual = historial[0].total;
-        const crecimientoTotal = ((totalActual - recursoInicialDia1) / recursoInicialDia1 * 100).toFixed(2);
-
-        document.getElementById('gananciaDiaGrafico').textContent = `$${ultimaGanancia}`;
-        document.getElementById('totalAcumuladoGrafico').innerHTML = `
-          $${totalActual.toFixed(2)}<br>
-          <span class="text-sm ${crecimientoTotal >= 0 ? 'text-green-600' : 'text-red-600'}">
-            ${crecimientoTotal >= 0 ? '+' : ''}${crecimientoTotal}% vs inicial
-          </span>
-        `;
-      } else {
-        document.getElementById('gananciaDiaGrafico').textContent = '$0.00';
-        document.getElementById('totalAcumuladoGrafico').textContent = `$${(patrimonioActual || recursoInicial).toFixed(2)}`;
+      if (vacio) vacio.hidden = true;
+      if (cont) {
+        cont.hidden = false;
+        cont.innerHTML = tablaHistorial(filasHistorial(historial));
       }
+      if (reciente) {
+        reciente.innerHTML = tablaHistorial(filasHistorial(historial.slice(0, 5)));
+      }
+      animarFila = false;
+      if (resumen) {
+        const gananciaAcum = (patrimonioActual || 0) - (recursoInicialDia1 || 0);
+        const n = historial.length;
+        resumen.textContent = n + (n === 1 ? ' día' : ' días') +
+          ' · ganancia acumulada ' + dinero(gananciaAcum, true) +
+          ' · último factor ' + (+historial[0].factor).toFixed(4);
+      }
+    }
 
-      // Resetear navegación del gráfico
-      paginaActual = Math.max(0, Math.ceil(historial.length / diasPorPagina) - 1); // Empezar en la última página
+    function actualizarComparativa() {
+      const diferencia = (recursoInicialDia1 && recursoInicialDia1 > 0)
+        ? +((patrimonioActual || recursoInicialDia1) - recursoInicialDia1).toFixed(2) : 0;
+      const porcentaje = (recursoInicialDia1 && recursoInicialDia1 > 0)
+        ? +((((patrimonioActual || recursoInicialDia1) - recursoInicialDia1) / recursoInicialDia1) * 100).toFixed(2) : 0;
+      const entradaBaseDia1 = (initialMultiplicadores && initialMultiplicadores.length > 0)
+        ? initialMultiplicadores[0]
+        : ((multiplicadores && multiplicadores.length > 0) ? multiplicadores[0] : 0);
+      const nivel1Dia1 = (initialMultiplicadores && initialMultiplicadores.length > 1)
+        ? initialMultiplicadores[1]
+        : ((multiplicadores && multiplicadores.length > 1) ? multiplicadores[1] : entradaBaseDia1);
+      const nivel1Actual = (multiplicadores && multiplicadores.length > 1) ? multiplicadores[1] : entradaBaseDia1;
+      const nuevoPct = (nivel1Dia1 && nivel1Dia1 > 0)
+        ? +(((nivel1Actual - nivel1Dia1) / nivel1Dia1) * 100).toFixed(2) : 0;
 
-      // Actualizar controles inmediatamente
-      actualizarControlesNavegacion();
+      ponerTexto('diferenciaDia1Display', dinero(diferencia, true), diferencia);
+      ponerTexto('porcentajeCambioDisplay', pct(porcentaje), porcentaje);
+      ponerTexto('nuevoPorcentajeDisplay', pct(nuevoPct), nuevoPct);
+    }
 
-      // Dibujar gráfico con delay para asegurar que el modal esté visible
-      setTimeout(() => {
-        dibujarGrafico();
-        actualizarControlesNavegacion(); // Actualizar otra vez después de dibujar
-      }, 100);
+    function refrescarAnalisisResumen() {
+      ponerTexto('capitalInicialGrafico', dinero(recursoInicialDia1 || 0));
+      const deltaEl = document.getElementById('totalAcumuladoDelta');
+      if (!historial.length) {
+        ponerTexto('gananciaDiaGrafico', dinero(0), 0);
+        ponerTexto('totalAcumuladoGrafico', dinero(patrimonioActual || recursoInicialDia1 || 0));
+        deltaEl.textContent = 'Sin cierres';
+        pintarSigno(deltaEl, 0);
+        return;
+      }
+      const ultimo = historial[0];
+      ponerTexto('gananciaDiaGrafico', dinero(ultimo.ganancia), ultimo.ganancia);
+      ponerTexto('totalAcumuladoGrafico', dinero(ultimo.total));
+      const delta = ultimo.total - (recursoInicialDia1 || 0);
+      if (recursoInicialDia1) {
+        deltaEl.textContent = dinero(delta, true) + ' · ' + pct((delta / recursoInicialDia1) * 100) + ' frente al inicio';
+        pintarSigno(deltaEl, delta);
+      } else {
+        deltaEl.textContent = dinero(delta, true);
+        pintarSigno(deltaEl, delta);
+      }
+    }
+
+    function abrirGrafico() {
+      paginaActual = Math.max(0, Math.ceil(historial.length / diasPorPagina) - 1);
+      refrescarAnalisisResumen();
+      return Promise.resolve(mostrarVista('analisis')).then(function () { dibujarGrafico(); });
     }
 
     function cerrarGrafico() {
-      document.getElementById('graficoModal').classList.add('hidden');
+      mostrarVista('panel');
     }
 
-    // Variables globales para el gráfico
-    let chartInstance = null;
-    let diasPorPagina = 10; // Número de días a mostrar por vez
-    let paginaActual = 0; // Página actual (empezando en 0)
+    function serieVisible() {
+      const todos = historial.slice().reverse();
+      const inicio = paginaActual * diasPorPagina;
+      const fin = Math.min(inicio + diasPorPagina, todos.length);
+      return todos.slice(inicio, fin);
+    }
+
+    function textoVentana(datos) {
+      if (!datos.length) return '';
+      const a = datos[0];
+      const b = datos[datos.length - 1];
+      if (a.dia === b.dia) {
+        return 'Día ' + a.dia + '. Patrimonio ' + dinero(a.total) + ', ganancia ' + dinero(a.ganancia) + '.';
+      }
+      const delta = b.total - a.total;
+      const base = a.total || 0;
+      const p = base ? (delta / base) * 100 : 0;
+      return 'Del día ' + a.dia + ' al ' + b.dia + ', el patrimonio pasó de ' + dinero(a.total) + ' a ' + dinero(b.total) + ' (' + dinero(delta, true) + ', ' + pct(p) + ').';
+    }
 
     function navegarGrafico(direccion) {
       const totalPaginas = Math.ceil(historial.length / diasPorPagina);
-
-      if (direccion === 'anterior' && paginaActual > 0) {
-        paginaActual--;
-      } else if (direccion === 'siguiente' && paginaActual < totalPaginas - 1) {
-        paginaActual++;
-      }
-
+      if (direccion === 'anterior' && paginaActual > 0) paginaActual--;
+      else if (direccion === 'siguiente' && paginaActual < totalPaginas - 1) paginaActual++;
+      else return;
       dibujarGrafico();
-      actualizarControlesNavegacion();
     }
 
     function actualizarControlesNavegacion() {
       const totalPaginas = Math.ceil(historial.length / diasPorPagina);
-      const inicio = paginaActual * diasPorPagina + 1;
-      const fin = Math.min((paginaActual + 1) * diasPorPagina, historial.length);
-
-      // Actualizar textos
-      document.getElementById('rangoActual').textContent = `${inicio} - ${fin}`;
-      document.getElementById('totalDias').textContent = historial.length;
-
-      // Actualizar botones
-      document.getElementById('btnAnterior').disabled = paginaActual === 0;
-      document.getElementById('btnSiguiente').disabled = paginaActual >= totalPaginas - 1;
-
-      // Mostrar/ocultar controles - Mostrar cuando hay múltiples páginas
       const controles = document.getElementById('controlesNavegacion');
-      if (totalPaginas > 1) {
-        controles.classList.remove('hidden');
-      } else {
-        controles.classList.add('hidden');
-      }
-    }
-
-    function dibujarGrafico() {
-      const ctx = document.getElementById('graficoCanvas').getContext('2d');
-
-      // Destruir gráfico anterior si existe
-      if (chartInstance) {
-        chartInstance.destroy();
-      }
-
-      if (historial.length === 0) {
-        // Mostrar mensaje si no hay datos
-        ctx.font = '16px Montserrat';
-        ctx.fillStyle = '#64748b';
-        ctx.textAlign = 'center';
-        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-        ctx.fillText('No hay datos para mostrar', ctx.canvas.width / 2, ctx.canvas.height / 2);
+      if (!controles) return;
+      if (totalPaginas <= 1) {
+        controles.hidden = true;
         return;
       }
+      const inicio = paginaActual * diasPorPagina + 1;
+      const fin = Math.min((paginaActual + 1) * diasPorPagina, historial.length);
+      controles.hidden = false;
+      document.getElementById('rangoActual').textContent = inicio + '–' + fin;
+      document.getElementById('totalDias').textContent = historial.length;
+      document.getElementById('btnAnterior').disabled = paginaActual === 0;
+      document.getElementById('btnSiguiente').disabled = paginaActual >= totalPaginas - 1;
+    }
 
-      // Preparar datos cronológicamente
-      const todosLosDatos = historial.slice().reverse();
+    function ocultarTips() {
+      ['chartTip', 'chartTipBarras'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.style.opacity = '0';
+      });
+    }
 
-      // Calcular el rango de datos a mostrar (paginación)
-      const inicio = paginaActual * diasPorPagina;
-      const fin = Math.min(inicio + diasPorPagina, todosLosDatos.length);
-      const datos = todosLosDatos.slice(inicio, fin);
+    function destruirCharts() {
+      if (chartInstance) {
+        chartInstance.destroy();
+        chartInstance = null;
+      }
+      if (chartGanancias) {
+        chartGanancias.destroy();
+        chartGanancias = null;
+      }
+      ocultarTips();
+    }
 
-      const labels = datos.map(item => `Día ${item.dia}`);
-      const ganancias = datos.map(item => item.ganancia);
-      const totales = datos.map(item => item.total);
-      const capitalInicial = new Array(datos.length).fill(recursoInicialDia1);
+    function refrescarAnalisisSiVisible() {
+      if (vistaActual !== 'analisis') return;
+      paginaActual = Math.max(0, Math.ceil(historial.length / diasPorPagina) - 1);
+      refrescarAnalisisResumen();
+      dibujarGrafico();
+    }
 
-      // Configuración del gráfico
-      const config = {
-        type: 'line',
-        data: {
-          labels: labels,
-          datasets: [
-            {
-              label: 'Capital Inicial',
-              data: capitalInicial,
-              borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-              borderWidth: 3,
-              borderDash: [10, 5],
-              pointRadius: 0,
-              pointHoverRadius: 6,
-              fill: false,
-              tension: 0
-            },
-            {
-              label: 'Ganancia Diaria',
-              data: ganancias,
-              backgroundColor: 'rgba(59, 130, 246, 0.8)',
-              borderColor: '#3b82f6',
-              borderWidth: 2,
-              type: 'bar',
-              yAxisID: 'y1',
-              borderRadius: 8,
-              borderSkipped: false,
-            },
-            {
-              label: 'Total Acumulado',
-              data: totales,
-              borderColor: '#8b5cf6',
-              backgroundColor: 'rgba(139, 92, 246, 0.1)',
-              borderWidth: 4,
-              pointRadius: 8,
-              pointHoverRadius: 12,
-              pointBackgroundColor: '#8b5cf6',
-              pointBorderColor: '#ffffff',
-              pointBorderWidth: 3,
-              fill: true,
-              tension: 0.4
-            }
-          ]
+    function tipRow(label, value) {
+      return '<div class="tip-row"><span>' + label + '</span><span>' + value + '</span></div>';
+    }
+
+    function tipCurva(row) {
+      const delta = row.total - (recursoInicialDia1 || 0);
+      const p = recursoInicialDia1 ? (delta / recursoInicialDia1) * 100 : 0;
+      return '<p class="tip-title">Día ' + row.dia + '</p>' +
+        tipRow('Patrimonio', dinero(row.total)) +
+        tipRow('Variación', dinero(delta, true)) +
+        tipRow('Frente al inicio', pct(p)) +
+        tipRow('Ganancia del día', dinero(row.ganancia)) +
+        tipRow('Capital inicial', dinero(recursoInicialDia1 || 0)) +
+        tipRow('Factor', (+row.factor).toFixed(4));
+    }
+
+    function tipBarras(row) {
+      const sobre = recursoInicialDia1 ? (row.ganancia / recursoInicialDia1) * 100 : 0;
+      return '<p class="tip-title">Día ' + row.dia + '</p>' +
+        tipRow('Ganancia', dinero(row.ganancia)) +
+        tipRow('Sobre el inicio', pct(sobre)) +
+        tipRow('Factor', (+row.factor).toFixed(4));
+    }
+
+    function externalTip(tipId, datos, modo) {
+      return function (context) {
+        const el = document.getElementById(tipId);
+        const tooltip = context.tooltip;
+        if (!el || !tooltip || tooltip.opacity === 0) {
+          if (el) el.style.opacity = '0';
+          return;
+        }
+        const point = tooltip.dataPoints && tooltip.dataPoints[0];
+        const row = point ? datos[point.dataIndex] : null;
+        if (!row) {
+          el.style.opacity = '0';
+          return;
+        }
+        el.innerHTML = modo === 'barras' ? tipBarras(row) : tipCurva(row);
+        el.style.opacity = '1';
+        const parent = el.parentElement;
+        const gap = 12;
+        const tw = el.offsetWidth;
+        const th = el.offsetHeight;
+        let left = tooltip.caretX + gap;
+        let top = tooltip.caretY - th / 2;
+        if (left + tw > parent.clientWidth - 8) left = tooltip.caretX - tw - gap;
+        if (left < 8) left = 8;
+        if (top < 8) top = 8;
+        if (top + th > parent.clientHeight - 8) top = Math.max(8, parent.clientHeight - th - 8);
+        el.style.left = left + 'px';
+        el.style.top = top + 'px';
+      };
+    }
+
+    function dominioEquity(values, ref) {
+      const dataMin = Math.min.apply(null, values);
+      const dataMax = Math.max.apply(null, values);
+      const dataSpan = dataMax - dataMin;
+      const cerca = dataSpan === 0 ? (Math.abs(dataMax) * 0.08 || 1) : dataSpan * 1.25;
+      const includeRef = ref >= dataMin - cerca && ref <= dataMax + cerca;
+      let min = includeRef ? Math.min(dataMin, ref) : dataMin;
+      let max = includeRef ? Math.max(dataMax, ref) : dataMax;
+      const span = max - min;
+      const pad = span === 0 ? (Math.abs(max) * 0.08 || 1) : span * (includeRef ? 0.14 : 0.22);
+      return { min: min - pad, max: max + pad, includeRef: includeRef };
+    }
+
+    function ejeYTicks(digits) {
+      return {
+        callback: function (value) {
+          const n = Number(value);
+          if (!Number.isFinite(n)) return '';
+          return (n < 0 ? '−$' : '$') + Math.abs(n).toFixed(digits);
+        }
+      };
+    }
+
+    function opcionesChart(ejeX, yExtra, external, animation) {
+      const ticks = Object.assign({
+        color: C.faint,
+        font: { family: FONT, size: 11 },
+        padding: 8,
+        maxTicksLimit: 5
+      }, yExtra.ticks || {});
+      const y = Object.assign({
+        grid: { color: C.grid, drawTicks: false, lineWidth: 1 },
+        border: { display: false }
+      }, yExtra, { ticks: ticks });
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: animation,
+        layout: { padding: { top: 8, right: 4, bottom: 0, left: 0 } },
+        interaction: { mode: 'index', intersect: false, axis: 'x' },
+        onHover: function (event, elements) {
+          const target = event.native && event.native.target;
+          if (target) target.style.cursor = elements.length ? 'crosshair' : 'default';
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: {
-            mode: 'index',
-            intersect: false,
-          },
-          plugins: {
-            title: {
-              display: true,
-              text: 'Evolución del Rendimiento de Martingala',
-              font: {
-                family: 'Montserrat',
-                size: 18,
-                weight: 'bold'
-              },
-              color: '#1e293b',
-              padding: {
-                top: 10,
-                bottom: 30
-              }
-            },
-            legend: {
-              display: true,
-              position: 'top',
-              labels: {
-                font: {
-                  family: 'Montserrat',
-                  size: 12,
-                  weight: '500'
-                },
-                color: '#64748b',
-                padding: 20,
-                usePointStyle: true,
-                pointStyle: 'circle'
-              }
-            },
-            tooltip: {
-              backgroundColor: 'rgba(255, 255, 255, 0.95)',
-              titleColor: '#1e293b',
-              bodyColor: '#475569',
-              borderColor: '#e2e8f0',
-              borderWidth: 2,
-              cornerRadius: 12,
-              displayColors: true,
-              font: {
-                family: 'Montserrat',
-                size: 12
-              },
-              titleFont: {
-                family: 'Montserrat',
-                size: 14,
-                weight: 'bold'
-              },
-              callbacks: {
-                title: function (context) {
-                  return context[0].label;
-                },
-                label: function (context) {
-                  const label = context.dataset.label || '';
-                  const value = context.parsed.y;
+        plugins: {
+          legend: { display: false },
+          title: { display: false },
+          tooltip: { enabled: false, external: external }
+        },
+        scales: { x: ejeX, y: y }
+      };
+    }
 
-                  if (label === 'Capital Inicial') {
-                    return `${label}: $${value.toFixed(2)} (Referencia)`;
-                  } else if (label === 'Ganancia Diaria') {
-                    const porcentaje = ((value / recursoInicialDia1) * 100).toFixed(2);
-                    return `${label}: $${value.toFixed(2)} (+${porcentaje}%)`;
-                  } else if (label === 'Total Acumulado') {
-                    const diferencia = (value - recursoInicialDia1).toFixed(2);
-                    const porcentajeTotal = (((value - recursoInicialDia1) / recursoInicialDia1) * 100).toFixed(2);
-                    return [
-                      `${label}: $${value.toFixed(2)}`,
-                      `Diferencia: $${diferencia >= 0 ? '+' : ''}${diferencia}`,
-                      `Crecimiento: ${porcentajeTotal >= 0 ? '+' : ''}${porcentajeTotal}%`
-                    ];
-                  }
-                  return `${label}: $${value.toFixed(2)}`;
-                },
-                footer: function (context) {
-                  if (context.length > 0) {
-                    const todosLosDatos = historial.slice().reverse();
-                    const inicio = paginaActual * diasPorPagina;
-                    const datosActuales = todosLosDatos.slice(inicio, inicio + diasPorPagina);
-                    const datos = datosActuales[context[0].dataIndex];
-                    return `Factor de ajuste: ${datos.factor}`;
-                  }
-                  return '';
-                }
-              },
-              padding: 16
-            }
-          },
-          scales: {
-            x: {
-              display: true,
-              title: {
-                display: true,
-                text: 'Días de Simulación',
-                font: {
-                  family: 'Montserrat',
-                  size: 14,
-                  weight: '600'
-                },
-                color: '#475569'
-              },
-              grid: {
-                color: 'rgba(226, 232, 240, 0.5)',
-                lineWidth: 1
-              },
-              ticks: {
-                font: {
-                  family: 'Montserrat',
-                  size: 12
-                },
-                color: '#64748b'
-              }
-            },
-            y: {
-              display: true,
-              position: 'left',
-              title: {
-                display: true,
-                text: 'Valor Total ($)',
-                font: {
-                  family: 'Montserrat',
-                  size: 14,
-                  weight: '600'
-                },
-                color: '#475569'
-              },
-              grid: {
-                color: 'rgba(226, 232, 240, 0.3)',
-                lineWidth: 1
-              },
-              ticks: {
-                font: {
-                  family: 'Montserrat',
-                  size: 12
-                },
-                color: '#64748b',
-                callback: function (value) {
-                  return '$' + value.toFixed(0);
-                }
-              },
-              beginAtZero: false
-            },
-            y1: {
-              type: 'linear',
-              display: true,
-              position: 'right',
-              title: {
-                display: true,
-                text: 'Ganancia Diaria ($)',
-                font: {
-                  family: 'Montserrat',
-                  size: 14,
-                  weight: '600'
-                },
-                color: '#3b82f6'
-              },
-              grid: {
-                drawOnChartArea: false,
-              },
-              ticks: {
-                font: {
-                  family: 'Montserrat',
-                  size: 12
-                },
-                color: '#3b82f6',
-                callback: function (value) {
-                  return '$' + value.toFixed(0);
-                }
-              },
-              beginAtZero: true
-            }
-          },
-          animation: {
-            duration: 1500,
-            easing: 'easeInOutQuart'
-          },
-          elements: {
-            point: {
-              hoverBackgroundColor: '#ffffff',
-              hoverBorderWidth: 4
-            },
-            bar: {
-              borderWidth: 2,
-              borderRadius: 8,
-              borderSkipped: false
-            }
-          }
+    function pintarCharts(datos) {
+      if (typeof Chart === 'undefined' || !datos.length) return;
+      destruirCharts();
+      const labels = datos.map(function (item) { return String(item.dia); });
+      const ganancias = datos.map(function (item) { return +item.ganancia; });
+      const totales = datos.map(function (item) { return +item.total; });
+      const ref = recursoInicialDia1 || 0;
+      const dom = dominioEquity(totales, ref);
+      const leyendaRef = document.getElementById('leyendaReferencia');
+      if (leyendaRef) leyendaRef.hidden = !dom.includeRef;
+      const anim = reduceMotion() ? false : { duration: 180, easing: 'easeOutQuart' };
+      const ejeX = {
+        grid: { display: false, drawTicks: false },
+        border: { display: false },
+        ticks: {
+          color: C.faint,
+          font: { family: FONT, size: 11 },
+          padding: 8,
+          maxRotation: 0,
+          autoSkip: true,
+          autoSkipPadding: 12
         }
       };
 
-      chartInstance = new Chart(ctx, config);
+      const series = [];
+      if (dom.includeRef) {
+        series.push({
+          label: 'Capital inicial',
+          data: labels.map(function () { return ref; }),
+          borderColor: C.ref,
+          borderWidth: 1,
+          borderDash: [3, 3],
+          pointRadius: 0,
+          pointHoverRadius: 0,
+          fill: false,
+          tension: 0,
+          order: 2
+        });
+      }
+      series.push({
+        label: 'Patrimonio',
+        data: totales,
+        borderColor: C.line,
+        backgroundColor: C.line,
+        borderWidth: 1.5,
+        pointRadius: datos.length > 24 ? 0 : 2.5,
+        pointHoverRadius: 4,
+        pointBackgroundColor: C.line,
+        pointBorderWidth: 0,
+        pointHoverBorderWidth: 0,
+        fill: false,
+        tension: 0,
+        order: 1
+      });
+      chartInstance = new Chart(document.getElementById('graficoCanvas'), {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: series
+        },
+        options: opcionesChart(ejeX, {
+          min: dom.min,
+          max: dom.max,
+          ticks: ejeYTicks(dom.max - dom.min < 20 ? 2 : 0)
+        }, externalTip('chartTip', datos, 'curva'), anim)
+      });
+
+      const maxG = Math.max.apply(null, ganancias.concat([0]));
+      chartGanancias = new Chart(document.getElementById('graficoGanancias'), {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Ganancia',
+            data: ganancias,
+            backgroundColor: ganancias.map(function (v) { return v < 0 ? C.loss : C.bar; }),
+            borderWidth: 0,
+            borderRadius: 0,
+            maxBarThickness: 28,
+            categoryPercentage: 0.72,
+            barPercentage: 0.86
+          }]
+        },
+        options: opcionesChart(ejeX, {
+          beginAtZero: true,
+          grace: '12%',
+          ticks: ejeYTicks(maxG < 100 ? 2 : 0)
+        }, externalTip('chartTipBarras', datos, 'barras'), anim)
+      });
     }
 
-    // Configuración desde UI
-    function abrirConfiguracion() {
+    function dibujarGrafico() {
+      const vacio = document.getElementById('analisisVacio');
+      const charts = document.getElementById('analisisCharts');
+      if (!historial.length) {
+        vacio.hidden = false;
+        charts.hidden = true;
+        destruirCharts();
+        actualizarControlesNavegacion();
+        return;
+      }
+      const datos = serieVisible();
+      const resumen = document.getElementById('ventanaResumen');
+      if (resumen) resumen.textContent = textoVentana(datos);
+      vacio.hidden = true;
+      charts.hidden = false;
+      actualizarControlesNavegacion();
+      requestAnimationFrame(function () { pintarCharts(datos); });
+    }
+
+    function abrirConfiguracion(opciones) {
       const modal = document.getElementById('configModal');
-      modal.classList.remove('hidden');
+      const panel = document.getElementById('configPanel');
+      delete modal.dataset.closing;
+      modal.hidden = false;
+      document.body.classList.add('modal-open');
+      document.getElementById('app').inert = true;
+      document.getElementById('paramNav').setAttribute('aria-expanded', 'true');
+      toggleNav(false);
+
       document.getElementById('cfg1Payout').value = payout;
-      // Predeterminados solicitados: cantidad de martingalas = 5, entradas vacío
       document.getElementById('cfg1Entradas').value = '';
-      // defaults
       document.getElementById('cfg1Cantidad').value = 5;
       document.getElementById('cfg1Multiplier').value = 120;
-      // sincronizar campos con los multiplicadores actuales si existen (fuente de verdad)
       syncConfig1UI();
-      // sincronizar payout en Config 2
       const cfg2p = document.getElementById('cfg2Payout');
       if (cfg2p) cfg2p.value = payout;
       const selected = document.querySelector('input[name="configTipo"]:checked');
       mostrarTabConfig(selected ? selected.value : 1);
+
+      const silencioso = opciones && opciones.silencioso;
+      panel.style.opacity = '';
+      panel.style.transform = '';
+      if (silencioso || reduceMotion()) {
+        modal.classList.add('is-shown');
+      } else {
+        modal.classList.remove('is-shown');
+        requestAnimationFrame(function () { modal.classList.add('is-shown'); });
+        if (window.animar) {
+          panel.style.opacity = '0';
+          window.animar(panel, { modal: true });
+        }
+      }
+      panel.focus({ preventScroll: true });
     }
 
     function cerrarConfiguracion() {
-      document.getElementById('configModal').classList.add('hidden');
-    }
-
-    function mostrarTabConfig(n) {
-      n = parseInt(n);
-      if (n === 1) {
-        document.getElementById('config1').classList.remove('hidden');
-        document.getElementById('config2').classList.add('hidden');
+      const modal = document.getElementById('configModal');
+      const panel = document.getElementById('configPanel');
+      if (modal.hidden || modal.dataset.closing === '1') return;
+      const done = function () {
+        if (modal.dataset.closing !== '1') return;
+        modal.hidden = true;
+        modal.classList.remove('is-shown');
+        delete modal.dataset.closing;
+        panel.style.opacity = '';
+        panel.style.transform = '';
+        document.body.classList.remove('modal-open');
+        document.getElementById('app').inert = false;
+        document.getElementById('paramNav').setAttribute('aria-expanded', 'false');
+      };
+      modal.dataset.closing = '1';
+      modal.classList.remove('is-shown');
+      if (window.animar && !reduceMotion()) {
+        Promise.resolve(window.animar(panel, { modal: true, out: true })).then(done);
       } else {
-        document.getElementById('config1').classList.add('hidden');
-        document.getElementById('config2').classList.remove('hidden');
+        done();
       }
     }
 
+    function fijarAltoEscenario(animar) {
+      const stage = document.getElementById('configStage');
+      const pane = stage && stage.querySelector('.config-pane.is-current');
+      if (!stage || !pane) return;
+      const next = pane.offsetHeight;
+      const ready = stage.classList.contains('is-ready');
+      const suave = ready && animar && !reduceMotion();
+      if (suave && stage.style.height === next + 'px') return;
+      if (!suave) stage.style.transition = 'none';
+      stage.style.height = next + 'px';
+      if (!ready) stage.classList.add('is-ready');
+      if (!suave) {
+        void stage.offsetHeight;
+        stage.style.transition = '';
+      }
+    }
+
+    function observarAltoModal() {
+      const stage = document.getElementById('configStage');
+      if (!stage || typeof ResizeObserver !== 'function') return;
+      let listo = false;
+      const ro = new ResizeObserver(function () {
+        if (!listo) return;
+        fijarAltoEscenario(true);
+      });
+      ro.observe(document.getElementById('config1'));
+      ro.observe(document.getElementById('config2'));
+      requestAnimationFrame(function () {
+        stage.classList.add('is-live');
+        listo = true;
+      });
+    }
+
+    function mostrarTabConfig(n) {
+      n = parseInt(n, 10);
+      const uno = n === 1;
+      const stage = document.getElementById('configStage');
+      const modes = document.getElementById('configModes');
+      const c1 = document.getElementById('config1');
+      const c2 = document.getElementById('config2');
+      c1.classList.toggle('is-current', uno);
+      c2.classList.toggle('is-current', !uno);
+      c1.inert = !uno;
+      c2.inert = uno;
+      if (uno) c2.setAttribute('aria-hidden', 'true');
+      else c2.removeAttribute('aria-hidden');
+      if (uno) c1.removeAttribute('aria-hidden');
+      else c1.setAttribute('aria-hidden', 'true');
+      if (modes) modes.classList.toggle('is-usd', !uno);
+      if (stage) stage.classList.toggle('is-usd', !uno);
+      fijarAltoEscenario(!!(stage && stage.classList.contains('is-ready')));
+    }
+
     function generarCamposConfig1() {
-      // Mostrar solo la entrada Base inicialmente. Los niveles se generan al previsualizar.
       const cont = document.getElementById('cfg1Multiplicadores');
       cont.innerHTML = '';
-      const baseVal = (multiplicadores && multiplicadores.length > 0) ? multiplicadores[0] : '';
-      const wrapper = document.createElement('div');
-      wrapper.className = 'flex items-center space-x-2';
-      wrapper.innerHTML = `
-        <label class="w-24 text-sm">Base</label>
-        <input id="cfg1Mult_0" type="number" step="0.01" min="0" value="${baseVal !== '' ? (+baseVal).toFixed(2) : ''}" class="flex-1 rounded-lg border p-2" />
-      `;
-      cont.appendChild(wrapper);
+      const baseVal = (multiplicadores && multiplicadores.length > 0) ? (+multiplicadores[0]).toFixed(2) : '';
+      cont.insertAdjacentHTML('beforeend', filaNivel(0, 'Base', baseVal));
+    }
+
+    function leerPayout(id) {
+      const raw = document.getElementById(id).value.trim();
+      if (raw === '') return;
+      const parsed = parseFloat(raw);
+      if (!Number.isNaN(parsed)) payout = parsed;
+    }
+
+    function finalizarAplicacion() {
+      renderizarMultiplicadores();
+      actualizarInterfaz();
+      actualizarComparativa();
+      renderHistorial();
+      refrescarAnalisisSiVisible();
+      cerrarConfiguracion();
+      syncConfig1UI();
+      notificar('Escala aplicada. Historial reiniciado.', true);
     }
 
     function aplicarConfiguracion() {
-      const tipo = parseInt(document.querySelector('input[name="configTipo"]:checked').value);
+      const tipo = parseInt(document.querySelector('input[name="configTipo"]:checked').value, 10);
       if (tipo === 1) {
-        // Preferir valores ya generados (después de Previsualizar). Si no existen, calcular a partir de Base+Multiplicador+Cantidad.
-        const levels = Math.max(1, parseInt(document.getElementById('cfg1Cantidad').value) || 1);
-        const total = levels + 1; // Base + levels
+        const levels = Math.max(1, parseInt(document.getElementById('cfg1Cantidad').value, 10) || 1);
+        const total = levels + 1;
         const newMult = [];
-
-        // Si existen inputs generados por la previsualización, leerlos
         let generated = true;
         for (let i = 0; i < total; i++) {
-          if (!document.getElementById(`cfg1Mult_${i}`)) {
+          if (!document.getElementById('cfg1Mult_' + i)) {
             generated = false;
             break;
           }
         }
-
         if (generated) {
           for (let i = 0; i < total; i++) {
-            const v = parseFloat(document.getElementById(`cfg1Mult_${i}`).value) || 0;
+            const v = parseFloat(document.getElementById('cfg1Mult_' + i).value) || 0;
             newMult.push(+v.toFixed(2));
           }
         } else {
-          // Calcular niveles desde Base + Multiplicador (%)
           const base = parseFloat(document.getElementById('cfg1Mult_0').value) || 0;
           const mulPercent = parseFloat(document.getElementById('cfg1Multiplier').value) || 0;
           const factor = 1 + (mulPercent / 100);
           for (let i = 0; i < total; i++) {
-            const val = +(base * Math.pow(factor, i)).toFixed(2);
-            newMult.push(val);
+            newMult.push(+(base * Math.pow(factor, i)).toFixed(2));
           }
         }
-
         multiplicadores = newMult;
-        payout = parseFloat(document.getElementById('cfg1Payout').value) || payout;
-        // Si el usuario dejó entradas vacío, no lo forzamos; si puso valor lo aplicamos
+        leerPayout('cfg1Payout');
         const entradasVal = document.getElementById('cfg1Entradas').value.trim();
-        if (entradasVal !== '') entriesCount = Math.max(1, parseInt(entradasVal) || entriesCount);
-        recursoInicial = multiplicadores.reduce((a, b) => a + b, 0);
+        if (entradasVal !== '') entriesCount = Math.max(1, parseInt(entradasVal, 10) || entriesCount);
+        recursoInicial = multiplicadores.reduce(function (a, b) { return a + b; }, 0);
         recursoInicialDia1 = recursoInicial;
         patrimonioActual = recursoInicialDia1;
         initialMultiplicadores = multiplicadores.slice();
         historial = [];
         dia = 1;
-        renderizarMultiplicadores();
-        actualizarInterfaz();
-        actualizarComparativa();
-        renderHistorial();
-        cerrarConfiguracion();
-        // sincronizar UI de Config 1 con los valores aplicados
-        syncConfig1UI();
+        finalizarAplicacion();
         return;
       }
 
-      // Config 2
-      // Validar campos obligatorios en Config 2 (USD disponible, multiplicador y cantidad). USD ganancia es opcional.
       const usdDisponibleField = document.getElementById('cfg2UsdDisponible').value.trim();
       const usdGananciaField = document.getElementById('cfg2UsdGanancia').value.trim();
       const mulField = document.getElementById('cfg2Mul').value.trim();
       const countField = document.getElementById('cfg2Cantidad').value.trim();
+      const obligatorios = ['cfg2UsdDisponible', 'cfg2Mul', 'cfg2Cantidad'];
+      obligatorios.forEach(function (id) {
+        const el = document.getElementById(id);
+        el.classList.toggle('is-invalid', !el.value.trim());
+      });
       if (!usdDisponibleField || !mulField || !countField) {
-        alert('En Configuración 2 los campos obligatorios son: USD disponible, Multiplicador (%) y Cantidad de martingalas. USD ganancia es opcional.');
+        notificar('En calcular por USD son obligatorios: USD disponible, multiplicador y cantidad de martingalas. USD ganancia es opcional.');
         return;
       }
       const usdDisponible = parseFloat(usdDisponibleField) || 0;
       const usdGanancia = parseFloat(usdGananciaField) || 0;
-      const usd = usdDisponible + usdGanancia; // total usado para calcular la base
+      const usd = usdDisponible + usdGanancia;
       const mul = parseFloat(mulField) || 0;
-      const requestedMartingalas = Math.max(1, parseInt(countField) || 1); // number of martingalas (excludes base)
+      const requestedMartingalas = Math.max(1, parseInt(countField, 10) || 1);
       const factor = 1 + (mul / 100);
       const newMult = [];
       let sum = 0;
-      // Calcular entrada base de forma que Base + Nivel1..NivelM sumen <= USD (usamos igualdad)
-      // Fórmula: total = base * (factor^(m+1) - 1) / (factor - 1) => base = USD * (factor - 1) / (factor^(m+1) - 1)
+      // total = base * (factor^(m+1) - 1) / (factor - 1)
       const m = requestedMartingalas;
-      const denom = Math.pow(factor, m + 1) - 1; // m martingalas + base => exponent m+1
+      const denom = Math.pow(factor, m + 1) - 1;
       const baseToUse = denom > 0 ? (usd * (factor - 1) / denom) : usd;
 
-      // Generar multiplicadores: primero base, luego Nivel 1..M (base * factor^k)
       newMult.push(+baseToUse.toFixed(2));
       sum += +baseToUse.toFixed(2);
       for (let k = 1; k <= requestedMartingalas; k++) {
@@ -1187,31 +2307,20 @@
         newMult.push(val);
         sum += val;
       }
-
-      // Update readonly field with calculated base
       document.getElementById('cfg2Base').value = (+baseToUse).toFixed(2);
 
-      // Read cantidad de entradas configurada en Config 2 (si la hay) and apply
       const entradasCfg2 = document.getElementById('cfg2Entradas') ? document.getElementById('cfg2Entradas').value.trim() : '';
-      if (entradasCfg2 !== '') {
-        entriesCount = Math.max(1, parseInt(entradasCfg2) || entriesCount);
-      }
+      if (entradasCfg2 !== '') entriesCount = Math.max(1, parseInt(entradasCfg2, 10) || entriesCount);
+      leerPayout('cfg2Payout');
 
       multiplicadores = newMult;
-      multiplicadores = newMult;
-      recursoInicial = multiplicadores.reduce((a, b) => a + b, 0);
+      recursoInicial = multiplicadores.reduce(function (a, b) { return a + b; }, 0);
       recursoInicialDia1 = recursoInicial;
       patrimonioActual = recursoInicialDia1;
       initialMultiplicadores = multiplicadores.slice();
       historial = [];
       dia = 1;
-      renderizarMultiplicadores();
-      actualizarInterfaz();
-      actualizarComparativa();
-      renderHistorial();
-      cerrarConfiguracion();
-      // sincronizar UI de Config 1 con los valores aplicados
-      syncConfig1UI();
+      finalizarAplicacion();
     }
 
     function previsualizarConfig2() {
@@ -1219,70 +2328,60 @@
       const usdGananciaField = document.getElementById('cfg2UsdGanancia').value.trim();
       const mulField = document.getElementById('cfg2Mul').value.trim();
       const countField = document.getElementById('cfg2Cantidad').value.trim();
+      const box = document.getElementById('cfg2Preview');
       if (!usdDisponibleField || !mulField || !countField) {
-        document.getElementById('cfg2Preview').innerHTML = 'Rellena USD disponible, Multiplicador (%) y Cantidad de martingalas para previsualizar. USD ganancia es opcional.';
+        box.className = 'preview preview-error';
+        box.textContent = 'Rellena USD disponible, multiplicador y cantidad de martingalas para previsualizar. USD ganancia es opcional.';
         return;
       }
       const usdDisponible = parseFloat(usdDisponibleField) || 0;
       const usdGanancia = parseFloat(usdGananciaField) || 0;
       const usd = usdDisponible + usdGanancia;
       const mul = parseFloat(mulField) || 0;
-      const baseInput = document.getElementById('cfg2Base').value.trim();
-      const requestedCount = parseInt(countField) || null;
+      const requestedCount = parseInt(countField, 10) || null;
       const factor = 1 + (mul / 100);
       let sum = 0;
       const preview = [];
-
-      // requestedCount = number of martingalas (excludes base)
       const m = requestedCount;
-      let baseToUse = null;
-      // Compute base so that Base + Nivel1..NivelM sum equals USD (geometric series with m+1 terms)
-      const denom = Math.pow(factor, m + 1) - 1; // m martingalas + base => exponent m+1
-      baseToUse = denom > 0 ? (usd * (factor - 1) / denom) : usd;
-
-      // Build preview: Base (i=0) and Nivel 1..M (i=1..M)
+      const denom = Math.pow(factor, m + 1) - 1;
+      const baseToUse = denom > 0 ? (usd * (factor - 1) / denom) : usd;
       for (let i = 0; i <= m; i++) {
         const val = +(baseToUse * Math.pow(factor, i)).toFixed(2);
         preview.push(val);
         sum += val;
       }
-
-      const maxLevels = m; // number of martingalas (excludes base)
-      const totalReq = (+sum).toFixed(2);
-      // Fill calculated entrada base and show preview
       document.getElementById('cfg2Base').value = (+baseToUse).toFixed(2);
-      const labeled = preview.map((v, i) => (i === 0 ? `Base: $${(+v).toFixed(2)}` : `Nivel ${i}: $${(+v).toFixed(2)}`));
-      document.getElementById('cfg2Preview').innerHTML = `Entrada base: $${(+baseToUse).toFixed(2)}<br>Niveles: ${maxLevels} — Suma requerida: $${totalReq}<br>${labeled.join('<br>')}`;
+      const maxPrev = Math.max.apply(null, preview.concat([0]));
+      const rows = preview.map(function (v, i) {
+        const name = i === 0 ? 'Base' : ('Nivel ' + i);
+        const w = maxPrev ? (v / maxPrev) * 100 : 0;
+        return '<div class="preview-row"><span>' + name + '</span><span class="preview-track"><span style="width:' + w.toFixed(1) + '%"></span></span><span>' + dinero(v) + '</span></div>';
+      }).join('');
+      box.className = 'preview';
+      box.innerHTML = '<p class="hint">Entrada base ' + dinero(baseToUse) + ' · ' + m + ' martingalas · suma ' + dinero(sum) + '</p>' + rows;
     }
 
-    // Previsualizar Config 1: generar niveles a partir de Base + Multiplicador (%) + Cantidad
     function previsualizarConfig1() {
-      // Allow empty fields and fallback to current multiplicadores when available
       const baseInputEl = document.getElementById('cfg1Mult_0');
       const baseField = baseInputEl ? baseInputEl.value.trim() : '';
       const mulField = document.getElementById('cfg1Multiplier').value.trim();
       const countField = document.getElementById('cfg1Cantidad').value.trim();
-
-      // Fallbacks
       const baseFallback = (multiplicadores && multiplicadores.length > 0) ? multiplicadores[0] : '';
-      const mulFallback = (multiplicadores && multiplicadores.length > 1 && multiplicadores[0] > 0) ? (((multiplicadores[1] / multiplicadores[0]) - 1) * 100) : '';
+      const mulFallback = (multiplicadores && multiplicadores.length > 1 && multiplicadores[0] > 0)
+        ? (((multiplicadores[1] / multiplicadores[0]) - 1) * 100) : '';
       const countFallback = (multiplicadores && multiplicadores.length > 0) ? Math.max(1, multiplicadores.length - 1) : 5;
-
       const base = parseFloat(baseField || baseFallback) || 0;
       const mul = parseFloat(mulField || mulFallback) || 0;
-      const n = Math.max(1, parseInt(countField || countFallback) || 1);
+      const n = Math.max(1, parseInt(countField || countFallback, 10) || 1);
       const factor = 1 + (mul / 100);
-
-      // If multiplicadores exist and the user didn't change Base or Multiplier
-      // prefer to show the exact stored multiplicadores (source of truth) to avoid rounding mismatches.
       const preview = [];
       let sum = 0;
-      const total = n + 1; // base + n niveles
-      const mulComputed = (multiplicadores && multiplicadores.length > 1 && multiplicadores[0] > 0) ? (((multiplicadores[1] / multiplicadores[0]) - 1) * 100) : null;
+      const total = n + 1;
+      const mulComputed = (multiplicadores && multiplicadores.length > 1 && multiplicadores[0] > 0)
+        ? (((multiplicadores[1] / multiplicadores[0]) - 1) * 100) : null;
       const baseMatches = multiplicadores && multiplicadores.length > 0 && Math.abs((+multiplicadores[0]) - (+base)) < 0.005;
       const mulMatches = (mulComputed !== null) ? Math.abs((+mulComputed) - (+mul)) < 0.0005 : false;
 
-      // Use stored multiplicadores when they exist and the user didn't effectively change Base/Multiplier (tolerance)
       if (multiplicadores && multiplicadores.length >= total && baseMatches && (mulField === '' || mulMatches)) {
         for (let i = 0; i < total; i++) {
           const val = +(multiplicadores[i]).toFixed(2);
@@ -1297,29 +2396,17 @@
         }
       }
 
-      // Mostrar los inputs (Base + Niveles) para que el usuario pueda revisar/editar antes de aceptar
       const cont = document.getElementById('cfg1Multiplicadores');
-      cont.innerHTML = '';
-      preview.forEach((v, i) => {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'flex items-center space-x-2';
-        // Align labels with dashboard: index 0 -> Base, index 1 -> Nivel 1, index 2 -> Nivel 2, etc.
-        const labelText = (i === 0) ? 'Base' : `Nivel ${i}`;
-        wrapper.innerHTML = `
-          <label class="w-24 text-sm">${labelText}</label>
-          <input id="cfg1Mult_${i}" type="number" step="0.01" min="0" value="${(+v).toFixed(2)}" class="flex-1 rounded-lg border p-2" />
-        `;
-        cont.appendChild(wrapper);
-      });
-
-      // Mostrar resumen
-      const summary = document.createElement('div');
-      summary.className = 'text-sm text-soft-gray-600 mt-2';
-      summary.innerHTML = `Niveles generados: ${preview.length} — Suma requerida: $${(+sum).toFixed(2)}`;
+      cont.innerHTML = preview.map(function (v, i) {
+        const labelText = i === 0 ? 'Base' : ('Nivel ' + i);
+        return filaNivel(i, labelText, (+v).toFixed(2));
+      }).join('');
+      const summary = document.createElement('p');
+      summary.className = 'hint';
+      summary.textContent = 'Niveles generados: ' + preview.length + ' — Suma requerida: ' + dinero(sum);
       cont.appendChild(summary);
     }
 
-    // Sincroniza campos de Config 1 con los multiplicadores actuales (evita errores si se llama desde aplicarConfiguracion)
     function syncConfig1UI() {
       try {
         const cantidadField = document.getElementById('cfg1Cantidad');
@@ -1328,18 +2415,8 @@
         const mulField = document.getElementById('cfg1Multiplier');
         if (multiplicadores && multiplicadores.length > 0) {
           cantidadField.value = Math.max(1, multiplicadores.length - 1);
-          // Set base input (regenerar solo la base visible)
           const cont = document.getElementById('cfg1Multiplicadores');
-          cont.innerHTML = '';
-          const baseVal = multiplicadores[0];
-          const wrapper = document.createElement('div');
-          wrapper.className = 'flex items-center space-x-2';
-          wrapper.innerHTML = `
-            <label class="w-24 text-sm">Base</label>
-            <input id="cfg1Mult_0" type="number" step="0.01" min="0" value="${baseVal}" class="flex-1 rounded-lg border p-2" />
-          `;
-          cont.appendChild(wrapper);
-          // inferir multiplicador (%) desde los dos primeros niveles si existen (mayor precisión)
+          cont.innerHTML = filaNivel(0, 'Base', multiplicadores[0]);
           if (multiplicadores.length > 1 && multiplicadores[0] > 0) {
             const factor = multiplicadores[1] / multiplicadores[0];
             mulField.value = ((factor - 1) * 100).toFixed(6);
@@ -1352,16 +2429,96 @@
       }
     }
 
-    // Cerrar modal del gráfico al hacer clic fuera
-    document.addEventListener('DOMContentLoaded', function () {
-      document.getElementById('graficoModal').addEventListener('click', function (e) {
-        if (e.target === this) {
-          cerrarGrafico();
+    function marcarInvalidosLimpios() {
+      document.getElementById('configModal').addEventListener('input', function (e) {
+        if (e.target.classList) e.target.classList.remove('is-invalid');
+      });
+      document.getElementById('configModal').addEventListener('wheel', function (e) {
+        const field = e.target && e.target.closest ? e.target.closest('input, textarea') : null;
+        if (!field || field.type !== 'number') return;
+        let delta = e.deltaY;
+        if (e.deltaMode === 1) delta *= 16;
+        else if (e.deltaMode === 2) delta *= 240;
+        let node = field.parentElement;
+        let left = delta;
+        while (node && node !== document.body && left) {
+          const oy = getComputedStyle(node).overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && node.scrollHeight > node.clientHeight + 1) {
+            const max = node.scrollHeight - node.clientHeight;
+            const before = node.scrollTop;
+            const applied = Math.max(0, Math.min(max, before + left));
+            node.scrollTop = applied;
+            left -= applied - before;
+          }
+          if (node.id === 'configModal') break;
+          node = node.parentElement;
+        }
+        e.preventDefault();
+      }, { passive: false });
+    }
+
+    let iniciado = false;
+    function iniciar() {
+      if (iniciado) return;
+      iniciado = true;
+      actualizarInterfaz();
+      renderizarMultiplicadores();
+      renderHistorial();
+      actualizarComparativa();
+      generarCamposConfig1();
+      abrirConfiguracion({ silencioso: true });
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': '1.5', 'aria-hidden': 'true' } });
+      }
+      fijarAltoEscenario(false);
+      observarAltoModal();
+      document.getElementById('menuBtn').addEventListener('click', function () { toggleNav(); });
+      document.getElementById('navScrim').addEventListener('click', function () { toggleNav(false); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && document.getElementById('sidebar').classList.contains('is-open')) {
+          toggleNav(false);
         }
       });
-      // Nota: el modal de configuración NO se cerrará al hacer clic fuera; solo con la X
-    });
+      window.addEventListener('resize', function () {
+        if (window.matchMedia('(min-width: 1024px)').matches) toggleNav(false);
+        else {
+          const nav = document.getElementById('sidebar');
+          nav.inert = !nav.classList.contains('is-open');
+        }
+      });
+      marcarInvalidosLimpios();
+      toggleNav(false);
+    }
+
+    iniciar();
+  </script>
+  <script type="module">
+    import { animate } from "https://cdn.jsdelivr.net/npm/motion@11.18.2/+esm";
+    window.animar = function (el, opts) {
+      if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+      opts = opts || {};
+      let keyframes;
+      if (opts.modal && opts.out) {
+        keyframes = { opacity: [1, 0], transform: ["translateY(0px) scale(1)", "translateY(8px) scale(0.985)"] };
+      } else if (opts.modal) {
+        keyframes = { opacity: [0, 1], transform: ["translateY(8px) scale(0.985)", "translateY(0px) scale(1)"] };
+      } else if (opts.out) {
+        keyframes = { opacity: [1, 0], transform: ["translateY(0px)", "translateY(-6px)"] };
+      } else {
+        keyframes = { opacity: [0, 1], transform: ["translateY(6px)", "translateY(0px)"] };
+      }
+      const controls = animate(el, keyframes, {
+        duration: opts.modal ? 0.16 : 0.12,
+        easing: [0.2, 0, 0, 1]
+      });
+      const done = controls.finished ? controls.finished.catch(function () {}) : Promise.resolve();
+      return done.then(function () {
+        if (!opts.out && el) {
+          el.style.transform = '';
+          el.style.opacity = '';
+        }
+      });
+    };
   </script>
 </body>
-
 </html>
