@@ -40,7 +40,12 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { color-scheme: light; }
+    html {
+      color-scheme: light;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
     body {
       margin: 0;
       background: var(--paper);
@@ -53,6 +58,7 @@
     h1, h2, h3, p, dl, dd, figure { margin: 0; }
     button, input { font-family: inherit; color: inherit; }
     button { cursor: pointer; }
+    button, a, label, input, select, textarea { touch-action: manipulation; }
     [hidden] { display: none !important; }
     ::selection { background: #D5E3F5; color: #010308; }
 
@@ -153,13 +159,14 @@
       transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
     }
     .nav-link svg { width: 16px; height: 16px; flex: 0 0 auto; }
-    .nav-link:hover { color: var(--sidebar-text); }
     .nav-link.is-active {
       color: var(--sidebar-text);
       background: var(--sidebar-active);
       border-left-color: #9BB8E0;
       font-weight: 500;
     }
+    .nav-link:hover,
+    .nav-link.is-active:hover { color: #fff; }
     .nav-link.is-live::after {
       content: "";
       width: 5px;
@@ -840,6 +847,7 @@
     svg.lucide-check,
     svg.lucide-plus { color: var(--ico-green); }
     svg.lucide-circle-alert { color: var(--ico-rose); }
+    .app-nav svg.lucide { color: inherit; }
     .btn-primary,
     .modes label:has(input:checked) {
       --ico-blue: #E6EEF6;
@@ -875,6 +883,9 @@
       .preview-row > span:last-child { grid-area: value; }
       .preview-row .preview-track { grid-area: bar; }
       .field { height: 42px; }
+    }
+    @media (pointer: coarse) {
+      input, textarea, select, .field { font-size: 16px; }
     }
     .preview-track { height: 3px; border-radius: 99px; background: #E2E8F2; overflow: hidden; }
     .preview-track > span { display: block; height: 3px; border-radius: 99px; background: var(--accent); }
@@ -2429,7 +2440,26 @@
       }
     }
 
+    function cursorAlFinal(el) {
+      if (!el || document.activeElement !== el || el.readOnly || el.disabled) return;
+      const len = String(el.value || '').length;
+      if (!len) return;
+      try {
+        el.setSelectionRange(len, len);
+      } catch (e) {
+        const valor = el.value;
+        el.value = '';
+        el.value = valor;
+      }
+    }
+
     function marcarInvalidosLimpios() {
+      document.addEventListener('focusin', function (e) {
+        const el = e.target;
+        if (!el || !el.matches || !el.matches('input, textarea')) return;
+        if (!window.matchMedia('(pointer: coarse)').matches) return;
+        window.setTimeout(function () { cursorAlFinal(el); }, 30);
+      });
       document.getElementById('configModal').addEventListener('input', function (e) {
         if (e.target.classList) e.target.classList.remove('is-invalid');
       });
