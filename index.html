@@ -407,19 +407,19 @@
     .view { display: none; }
     .view.is-active { display: block; }
 
-    .escala-scroll { overflow-x: auto; }
+    .escala-scroll { overflow: visible; min-width: 0; }
     .escala-row {
-      display: flex;
-      width: max-content;
-      min-width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1px;
+      width: 100%;
+      min-width: 0;
+      background: var(--line);
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
-    .escala-cell { min-width: 124px; padding: 16px 28px 18px 0; }
-    .escala-cell + .escala-cell {
-      border-left: 1px solid var(--line);
-      padding-left: 22px;
-    }
+    .escala-cell { min-width: 0; padding: 16px 20px 18px 18px; background: var(--paper); }
+    .escala-cell:first-child { padding-left: 0; }
     .escala-num {
       margin: 8px 0 0;
       font-size: 18px;
@@ -433,7 +433,10 @@
     @media (max-width: 800px) {
       .escala-scroll { overflow: visible; }
       .escala-row {
+        display: flex;
         flex-direction: column;
+        gap: 0;
+        background: transparent;
         width: 100%;
         border: 0;
       }
@@ -1668,7 +1671,8 @@
       const patrimonioPrevio = (typeof patrimonioActual === 'number' && patrimonioActual > 0) ? patrimonioActual : (recursoInicialDia1 || 0);
       const nuevoPatrimonio = +(patrimonioPrevio + gananciaTotal).toFixed(2);
       const factorAjuste = (patrimonioPrevio && patrimonioPrevio > 0) ? +(nuevoPatrimonio / patrimonioPrevio).toFixed(4) : 1;
-      const nuevosMultiplicadores = multiplicadores.map(function (m) { return +(m * factorAjuste).toFixed(2); });
+      // Centavos se comen el factor cuando la base es baja (pasa desde la martingala 8). Se guardan 8 decimales y la ganancia sigue redondeada a centavos.
+      const nuevosMultiplicadores = multiplicadores.map(function (m) { return +(m * factorAjuste).toFixed(8); });
 
       historial.unshift({ dia: dia, ganancia: gananciaTotal, total: nuevoPatrimonio, factor: factorAjuste });
       patrimonioActual = nuevoPatrimonio;
